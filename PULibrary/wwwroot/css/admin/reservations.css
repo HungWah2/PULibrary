@@ -1,0 +1,13 @@
+/* Styles specific to Views/Admin/Reservations.cshtml */
+
+.jy-reservations-table th:nth-child(1) { width: 12%; }
+.jy-reservations-table th:nth-child(2) { width: 30%; }
+.jy-reservations-table th:nth-child(3) { width: 20%; }
+.jy-reservations-table th:nth-child(4) { width: 15%; }
+.jy-reservations-table th:nth-child(5) { width: 13%; }
+.jy-reservations-table th:nth-child(6) { width: 10%; }
+
+.jy-res-no-copies {
+    font-size: 11px;
+    color: var(--jy-badge-red-text);
+}

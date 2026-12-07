@@ -1,0 +1,23 @@
+/* Styles specific to Views/Admin/Loans.cshtml */
+
+.jy-loans-table th:nth-child(1) { width: 10%; }
+.jy-loans-table th:nth-child(2) { width: 30%; }
+.jy-loans-table th:nth-child(3) { width: 20%; }
+.jy-loans-table th:nth-child(4) { width: 15%; }
+.jy-loans-table th:nth-child(5) { width: 10%; }
+.jy-loans-table th:nth-child(6) { width: 15%; }
+
+.jy-loan-borrowed {
+    font-size: 13px;
+}
+
+.jy-loan-due {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jy-primary-dark);
+}
+
+.jy-loan-returned {
+    font-size: 12px;
+    color: var(--jy-primary-green);
+}

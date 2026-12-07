@@ -1,0 +1,40 @@
+/* Shared book cover miniature styles (used by Admin/Books, Catalog/Index, Catalog/Detail) */
+
+.jy-book-cover-thumb {
+    width: 38px;
+    height: 52px;
+    background-color: var(--jy-primary-green);
+    border-left: 4px solid rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.jy-cover-title {
+    font-family: var(--font-heading);
+    font-size: 6px;
+    color: #fffdf8;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.jy-cover-rule {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.35);
+    width: 100%;
+}
+
+.jy-cover-author {
+    font-size: 4px;
+    color: #fffdf8;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

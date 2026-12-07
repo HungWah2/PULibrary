@@ -1,0 +1,108 @@
+/* Styles specific to Views/Catalog/Detail.cshtml */
+
+.jy-detail-record-panel {
+    padding: 28px;
+}
+
+.jy-detail-cover {
+    width: 158px;
+    height: 218px;
+    padding: 16px;
+    border-left-width: 6px;
+}
+
+.jy-detail-cover-title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    color: #fffdf8;
+    line-height: 1.25;
+}
+
+.jy-detail-cover-author {
+    font-size: 10px;
+    color: #fffdf8;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.jy-detail-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.jy-detail-tagline {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    color: var(--jy-primary-dark);
+    margin: 0;
+}
+
+.jy-detail-meta-val {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.jy-detail-authors {
+    font-size: 14px;
+    color: var(--jy-primary-green);
+    font-weight: 500;
+}
+
+.jy-detail-desc {
+    font-size: 14px;
+    color: var(--jy-text-muted);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.jy-detail-availability {
+    width: 220px;
+    border-left: 1px solid var(--jy-border);
+    padding-left: 24px;
+}
+
+.jy-detail-availability-count {
+    font-family: var(--font-heading);
+    font-size: 38px;
+    color: var(--jy-primary-dark);
+    line-height: 1;
+}
+
+.jy-detail-availability-label {
+    font-size: 14px;
+    color: var(--jy-text-muted);
+    line-height: 1.35;
+}
+
+.jy-detail-availability-note {
+    font-size: 12px;
+    color: var(--jy-text-muted);
+    line-height: 1.35;
+}
+
+.jy-detail-table th:nth-child(1) { width: 15%; }
+.jy-detail-table th:nth-child(2) { width: 25%; }
+.jy-detail-table th:nth-child(3) { width: 15%; }
+.jy-detail-table th:nth-child(4) { width: 15%; }
+.jy-detail-table th:nth-child(5) { width: 30%; }
+
+.jy-detail-shelf {
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-detail-cond-badge {
+    background-color: #f1efea;
+    color: var(--jy-primary-dark);
+}
+
+.jy-detail-due {
+    font-size: 13px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-detail-ready {
+    font-size: 13px;
+    color: var(--jy-primary-green);
+}

@@ -1,0 +1,57 @@
+/* Styles specific to Views/Admin/Metadata.cshtml */
+
+.jy-metadata-alert-success {
+    background-color: #d1e7dd;
+    border-color: #badbcc;
+    color: #0f5132;
+    border-radius: 6px;
+}
+
+.jy-metadata-alert-danger {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+    border-radius: 6px;
+}
+
+.jy-metadata-add-btn {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.jy-metadata-table th:nth-child(3) {
+    text-align: right;
+    width: 90px;
+}
+
+.jy-metadata-name {
+    font-weight: 500;
+    color: var(--jy-primary-dark);
+}
+
+.jy-metadata-actions-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.jy-metadata-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--jy-text-muted);
+}
+
+.jy-metadata-input {
+    border-radius: 6px;
+    border-color: var(--jy-border);
+    font-size: 14px;
+    padding: 10px 12px;
+}
+
+.jy-metadata-hint {
+    font-size: 12px;
+    color: var(--jy-text-muted);
+}

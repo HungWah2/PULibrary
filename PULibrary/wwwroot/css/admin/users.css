@@ -1,0 +1,52 @@
+/* Styles specific to Views/Admin/Users.cshtml */
+
+.jy-users-table th:nth-child(1) { width: 12%; }
+.jy-users-table th:nth-child(2) { width: 23%; }
+.jy-users-table th:nth-child(3) { width: 16%; }
+.jy-users-table th:nth-child(4) { width: 19%; }
+.jy-users-table th:nth-child(5) { width: 10%; }
+.jy-users-table th:nth-child(6) { width: 10%; }
+.jy-users-table th:nth-child(7) { width: 10%; }
+
+.jy-user-email {
+    font-size: 13px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-user-loan-count {
+    font-weight: 600;
+    color: var(--jy-primary-dark);
+}
+
+.jy-user-edit-btn {
+    height: auto;
+    font-size: 11px;
+    padding: 3px 8px;
+}
+
+.jy-user-modal-header {
+    padding: 16px 20px;
+}
+
+.jy-user-modal-title {
+    font-size: 18px;
+}
+
+.jy-user-modal-body {
+    padding: 20px;
+}
+
+.jy-user-modal-label {
+    font-size: 13px;
+}
+
+.jy-user-modal-footer {
+    padding: 16px 20px;
+    background-color: var(--jy-sidebar-bg);
+}
+
+.jy-user-modal-footer .jy-btn-primary,
+.jy-user-modal-footer .jy-btn-secondary {
+    height: 42px;
+    padding: 0 22px;
+}

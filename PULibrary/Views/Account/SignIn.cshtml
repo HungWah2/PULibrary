@@ -1,199 +1,20 @@
 @{
-    Layout = null; // Standalone authentication screen as specified in Figma
+    Layout = "_AuthLayout";
     ViewData["Title"] = "Sign in - JingYi Public Library";
     var quickUsers = ViewBag.QuickUsers as List<PULibrary.Models.User> ?? new();
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Source+Sans+3:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
-    <style>
-        .jy-auth-container {
-            display: flex;
-            min-height: 100vh;
-            background-color: var(--jy-canvas-bg);
-            width: 100%;
-        }
-        .jy-auth-left {
-            flex: 1 1 50%;
-            width: 50%;
-            min-width: 380px;
-            background-color: #275b46;
-            background: linear-gradient(135deg, #1b3e30 0%, #275b46 100%);
-            color: #fffdf8;
-            padding: clamp(40px, 5vw, 72px) clamp(36px, 5vw, 64px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .jy-auth-left-inner {
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 100%;
-            position: relative;
-            z-index: 1;
-        }
-        .jy-auth-left::after {
-            content: "";
-            position: absolute;
-            bottom: -50px;
-            right: -50px;
-            width: 340px;
-            height: 340px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(212, 220, 201, 0.15) 0%, rgba(212, 220, 201, 0) 70%);
-            pointer-events: none;
-        }
-        .jy-auth-right {
-            flex: 1 1 50%;
-            width: 50%;
-            min-width: 380px;
-            padding: clamp(40px, 5vw, 72px) clamp(32px, 5vw, 64px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background-color: var(--jy-canvas-bg);
-            overflow-y: auto;
-        }
-        .jy-auth-right-inner {
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: 100%;
-        }
-        .jy-auth-form-card {
-            width: 100%;
-            margin: clamp(24px, 4vh, 48px) 0;
-        }
-        .jy-editorial-title {
-            font-family: var(--font-heading);
-            font-size: 46px;
-            line-height: 1.18;
-            color: #fffdf8;
-            margin: 20px 0;
-        }
-        .jy-editorial-rule {
-            width: 64px;
-            height: 2px;
-            background-color: #d4dcc9;
-            margin-bottom: 24px;
-        }
-        .jy-quick-chip {
-            background-color: #fffdf8;
-            border: 1px solid var(--jy-border);
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-size: 13px;
-            color: var(--jy-primary-dark);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s ease;
-        }
-        .jy-quick-chip:hover {
-            border-color: var(--jy-primary-green);
-            color: var(--jy-primary-green);
-            background-color: #f1efea;
-        }
-        .jy-brand-wordmark {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .jy-brand-wordmark .jy-title {
-            font-family: var(--font-heading);
-            font-size: 25px;
-            color: #fffdf8;
-            line-height: 1.25;
-            letter-spacing: 0.02em;
-        }
-        .jy-brand-wordmark .jy-sub {
-            font-size: 12px;
-            font-weight: 700;
-            color: #d4dcc9;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-        .jy-auth-right .jy-form-control {
-            height: 46px;
-            font-size: 15px;
-        }
-        .jy-auth-right .jy-form-control::placeholder {
-            color: #8c9389 !important;
-            opacity: 0.45 !important;
-            font-weight: 400 !important;
-            font-size: 14.5px;
-        }
-        .jy-btn-outline {
-            height: 44px;
-            padding: 0 20px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none !important;
-            border: 1.5px solid var(--jy-primary-green);
-            border-radius: 6px;
-            background-color: #fffdf8;
-            color: var(--jy-primary-green) !important;
-            font-weight: 600;
-            font-size: 14px;
-            transition: all 0.15s ease;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-        }
-        .jy-btn-outline:hover {
-            background-color: #e8eee8;
-            color: #1b3e30 !important;
-            border-color: #1b3e30;
-            transform: translateY(-1px);
-        }
-        @@media (max-width: 900px) {
-            .jy-auth-container {
-                flex-direction: column;
-            }
-            .jy-auth-left {
-                width: 100%;
-                min-width: 100%;
-                padding: 40px 32px;
-            }
-            .jy-auth-right {
-                width: 100%;
-                min-width: 100%;
-                padding: 40px 32px;
-            }
-            .jy-auth-left-inner,
-            .jy-auth-right-inner {
-                max-width: 100%;
-            }
-        }
-    </style>
-</head>
-<body class="jy-app-body">
-    <div class="jy-auth-container">
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/account/signin.css" asp-append-version="true" />
+}
+
+<div class="jy-auth-container">
         <!-- Left Hero Section (matching Figma 1:3323) -->
         <div class="jy-auth-left">
             <div class="jy-auth-left-inner">
                 <!-- Brand -->
                 <div class="d-flex align-items-center gap-3">
-                    <div class="jy-brand-logo" style="background: rgba(255,255,255,0.12); border-radius: 8px; padding: 6px; display: flex; align-items: center; justify-content: center;">
+                    <div class="jy-brand-logo jy-auth-logo">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fffdf8" stroke-width="2">
                             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
@@ -207,19 +28,19 @@
 
                 <!-- Welcome Editorial -->
                 <div>
-                    <div style="font-size: 13px; font-weight: 700; color: #d4dcc9; letter-spacing: 0.1em;">THE CONNECTED LIBRARY</div>
+                    <div class="jy-auth-kicker">THE CONNECTED LIBRARY</div>
                     <div class="jy-editorial-title">
                         Good books.<br />
                         Thoughtful service.<br />
                         One connected library.
                     </div>
                     <div class="jy-editorial-rule"></div>
-                    <p style="font-size: 17px; color: #d4dcc9; max-width: 480px; line-height: 1.5;">
+                    <p class="jy-auth-lead">
                         Care for the collection, discover inspiring titles and keep every reading and lending journey connected.
                     </p>
                 </div>
 
-                <div style="font-size: 13px; color: #d4dcc9; letter-spacing: 0.06em; font-weight: 500;">
+                <div class="jy-auth-left-footer">
                     JINGYI PUBLIC LIBRARY &nbsp; / &nbsp; STAFF &amp; READER ACCESS
                 </div>
             </div>
@@ -229,24 +50,24 @@
         <div class="jy-auth-right">
             <div class="jy-auth-right-inner">
                 <!-- Lock header -->
-                <div class="d-flex align-items-center gap-2" style="color: var(--jy-primary-green);">
+                <div class="d-flex align-items-center gap-2 jy-auth-header-badge">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
-                    <span style="font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em;">SECURE LIBRARY WORKSPACE &amp; READER PORTAL</span>
+                    <span>SECURE LIBRARY WORKSPACE &amp; READER PORTAL</span>
                 </div>
 
                 <!-- Form block -->
                 <div class="jy-auth-form-card">
-                    <h1 style="font-family: var(--font-heading); font-size: 38px; color: var(--jy-primary-dark); margin-bottom: 8px;">Welcome back.</h1>
-                    <p style="font-size: 16px; color: var(--jy-text-muted); margin-bottom: 24px;">Sign in with your JingYi username and password.</p>
+                    <h1 class="jy-auth-heading">Welcome back.</h1>
+                    <p class="jy-auth-subtitle">Sign in with your JingYi username and password.</p>
 
                     @if (!ViewData.ModelState.IsValid)
                     {
-                        <div style="background-color: var(--jy-badge-red-bg); border-left: 3px solid var(--jy-badge-red-text); border-radius: 6px; padding: 14px 16px; margin-bottom: 22px; color: var(--jy-badge-red-text);">
-                            <div style="font-weight: 600; font-size: 14.5px;">We couldn’t sign you in.</div>
-                            <div style="font-size: 13.5px;">Check your username and password, then try again.</div>
+                        <div class="jy-auth-error">
+                            <div class="jy-auth-error-title">We couldn’t sign you in.</div>
+                            <div class="jy-auth-error-body">Check your username and password, then try again.</div>
                         </div>
                     }
 
@@ -255,30 +76,30 @@
                         <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
 
                         <div>
-                            <label class="jy-form-label" style="font-size: 14.5px; font-weight: 600; margin-bottom: 6px;">Username</label>
-                            <input type="text" name="username" required class="form-control jy-form-control" style="height: 46px; font-size: 15px;" placeholder="Enter username" />
-                            <div style="font-size: 13.5px; color: #525c4e; margin-top: 5px;">Your library account username · up to 20 characters</div>
+                            <label class="jy-form-label">Username</label>
+                            <input type="text" name="username" required class="form-control jy-form-control" placeholder="Enter username" />
+                            <div class="jy-auth-hint">Your library account username · up to 20 characters</div>
                         </div>
 
                         <div>
-                            <label class="jy-form-label" style="font-size: 14.5px; font-weight: 600; margin-bottom: 6px;">Password</label>
-                            <input type="password" name="password" required class="form-control jy-form-control" style="height: 46px; font-size: 15px;" placeholder="Enter password" />
-                            <div style="font-size: 13.5px; color: #525c4e; margin-top: 5px;">Passwords are case-sensitive.</div>
+                            <label class="jy-form-label">Password</label>
+                            <input type="password" name="password" required class="form-control jy-form-control" placeholder="Enter password" />
+                            <div class="jy-auth-hint">Passwords are case-sensitive.</div>
                         </div>
 
                         <div class="d-flex align-items-center justify-content-between mt-3 pt-2">
                             <a asp-action="Register" class="jy-btn-outline">
                                 Register reader card →
                             </a>
-                            <button type="submit" class="jy-btn-primary" style="height: 44px; padding: 0 28px; font-size: 14.5px; font-weight: 600;">Sign in →</button>
+                            <button type="submit" class="jy-btn-primary jy-auth-submit">Sign in →</button>
                         </div>
                     </form>
 
                     @if (ViewBag.IsDevelopment == true && quickUsers.Any())
                     {
                         <!-- Quick Switch chips for grading / testing (Development Environment Only) -->
-                        <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--jy-border);">
-                            <div style="font-size: 13px; font-weight: 700; color: var(--jy-text-muted); margin-bottom: 12px; letter-spacing: 0.04em;">
+                        <div class="jy-quick-login">
+                            <div class="jy-quick-login-title">
                                 QUICK LOGIN (DEV DEMO PROFILES):
                             </div>
                             <div class="d-flex flex-wrap gap-2">
@@ -286,7 +107,7 @@
                                 {
                                     <a asp-action="QuickSwitch" asp-route-id="@u.UserId" class="jy-quick-chip">
                                         <strong>@u.Name</strong>
-                                        <span style="font-size: 12.5px; color: var(--jy-text-muted);">(@u.Role?.RoleName)</span>
+                                        <span class="jy-quick-chip-role">(@u.Role?.RoleName)</span>
                                     </a>
                                 }
                             </div>
@@ -295,11 +116,9 @@
                 </div>
 
                 <!-- Footer -->
-                <div style="font-size: 13.5px; color: #525c4e;">
+                <div class="jy-auth-footer">
                     Authorized readers and staff only. Keep reader information private.
                 </div>
             </div>
         </div>
     </div>
-</body>
-</html>

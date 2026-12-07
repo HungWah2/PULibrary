@@ -1,0 +1,99 @@
+/* Styles specific to Views/Admin/Dashboard.cshtml */
+
+/* Summary Metrics Grid */
+.jy-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+}
+
+.jy-metric-card {
+    background-color: var(--jy-card-bg);
+    border: 1px solid var(--jy-border);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.jy-metric-label {
+    font-size: 13px;
+    color: var(--jy-text-muted);
+}
+
+.jy-metric-value {
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 400;
+    color: var(--jy-primary-dark);
+    line-height: 1;
+}
+
+.jy-metric-value.danger {
+    color: var(--jy-badge-red-text);
+}
+
+.jy-metric-link {
+    font-size: 12px;
+    color: var(--jy-primary-green);
+    text-decoration: none;
+}
+
+.jy-metric-link.danger {
+    color: var(--jy-badge-red-text);
+}
+
+.jy-metric-link:hover {
+    text-decoration: underline;
+}
+
+/* Inventory summary box */
+.jy-inventory-box {
+    background-color: var(--jy-badge-green-bg);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    gap: 24px;
+}
+
+.jy-inv-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.jy-inv-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--jy-primary-dark);
+}
+
+/* Dashboard tables & side panels */
+.jy-dash-overdue-table th:nth-child(1) { width: 45%; }
+.jy-dash-overdue-table th:nth-child(2) { width: 25%; }
+.jy-dash-overdue-table th:nth-child(3) { width: 15%; }
+.jy-dash-overdue-table th:nth-child(4) { width: 15%; }
+
+.jy-dash-active-table th:nth-child(1) { width: 55%; }
+.jy-dash-active-table th:nth-child(2) { width: 20%; }
+.jy-dash-active-table th:nth-child(3) { width: 25%; }
+
+.jy-dash-due-future {
+    font-size: 14px;
+    color: var(--jy-primary-green);
+    font-weight: 500;
+}
+
+.jy-dash-item-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-dash-note {
+    font-size: 13px;
+    color: var(--jy-text-muted);
+    line-height: 1.4;
+}

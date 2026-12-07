@@ -1,0 +1,66 @@
+/* Styles specific to Views/Catalog/Index.cshtml */
+
+.jy-catalog-filter-label {
+    font-size: 12px;
+    color: var(--jy-text-muted);
+    font-weight: 600;
+}
+
+.jy-catalog-chip {
+    height: auto;
+    font-size: 12px;
+    padding: 4px 12px;
+}
+
+.jy-catalog-card-cover {
+    width: 58px;
+    height: 80px;
+    padding: 6px;
+}
+
+.jy-catalog-card-cover .jy-cover-title {
+    font-size: 8px;
+}
+
+.jy-catalog-card-cover .jy-cover-author {
+    font-size: 5px;
+}
+
+.jy-catalog-card-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.jy-catalog-card-link {
+    text-decoration: none;
+}
+
+.jy-catalog-card-title {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: var(--jy-primary-green);
+    margin-bottom: 4px;
+    line-height: 1.25;
+}
+
+.jy-catalog-card-authors {
+    font-size: 13px;
+    color: var(--jy-text-muted);
+    margin-bottom: 6px;
+}
+
+.jy-catalog-card-meta {
+    font-size: 12px;
+    color: var(--jy-text-muted);
+    margin-bottom: 8px;
+}
+
+.jy-catalog-card-footer {
+    border-top: 1px solid var(--jy-border);
+}
+
+.jy-catalog-card-btn {
+    height: auto;
+    padding: 6px 12px;
+    font-size: 12px;
+}

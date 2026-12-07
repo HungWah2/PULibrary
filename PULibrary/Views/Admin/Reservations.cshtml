@@ -4,6 +4,10 @@
     var availableCopies = ViewBag.AvailableCopies as List<PULibrary.Models.BookCopy> ?? new();
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/reservations.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">READERS & QUEUES / RESERVATIONS</div>
     <div class="jy-title-row">
@@ -21,15 +25,15 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-reservations-table">
             <thead>
                 <tr>
-                    <th style="width: 12%;">RESERVATION ID</th>
-                    <th style="width: 30%;">BOOK TITLE</th>
-                    <th style="width: 20%;">READER</th>
-                    <th style="width: 15%;">RESERVED AT</th>
-                    <th style="width: 13%;">STATUS</th>
-                    <th style="width: 10%;">ACTION</th>
+                    <th>RESERVATION ID</th>
+                    <th>BOOK TITLE</th>
+                    <th>READER</th>
+                    <th>RESERVED AT</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,18 +42,18 @@
                     @foreach (var res in Model)
                     {
                         <tr>
-                            <td style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">
+                            <td class="jy-cell-title-dark">
                                 #@res.ReservationId
                             </td>
                             <td>
-                                <div style="font-weight: 600; font-size: 14px; color: var(--jy-primary-green);">@res.Book?.Title</div>
-                                <div style="font-size: 12px; color: var(--jy-text-muted);">Book ID @res.BookId</div>
+                                <div class="jy-cell-title">@res.Book?.Title</div>
+                                <div class="jy-cell-sub">Book ID @res.BookId</div>
                             </td>
                             <td>
-                                <div style="font-weight: 600; color: var(--jy-primary-dark);">@res.User?.Name</div>
-                                <div style="font-size: 12px; color: var(--jy-text-muted);">User @res.UserId · @res.User?.Email</div>
+                                <div class="jy-cell-title-dark">@res.User?.Name</div>
+                                <div class="jy-cell-sub">User @res.UserId · @res.User?.Email</div>
                             </td>
-                            <td style="font-size: 13px; color: var(--jy-text-muted);">
+                            <td class="jy-text-muted-sm">
                                 @res.ReservedAt.ToString("dd MMM yyyy HH:mm")
                             </td>
                             <td>
@@ -57,6 +61,12 @@
                                 {
                                     <span class="jy-badge jy-badge-waiting">
                                         <span class="jy-badge-dot"></span> Awaiting fulfillment
+                                    </span>
+                                }
+                                else if (res.Status == "READY")
+                                {
+                                    <span class="jy-badge jy-badge-available">
+                                        <span class="jy-badge-dot"></span> Ready for Pickup (Copy #@res.FulfilledCopyId)
                                     </span>
                                 }
                                 else if (res.Status == "FULFILLED")
@@ -80,17 +90,17 @@
                                             <input type="hidden" name="reservationId" value="@res.ReservationId" />
                                             <input type="hidden" name="copyId" value="@eligibleCopies.First().CopyId" />
                                             <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                            <button type="submit" class="jy-btn-primary p-1 px-2" style="font-size: 12px;">Fulfill (#@eligibleCopies.First().CopyId)</button>
+                                            <button type="submit" class="jy-btn-primary jy-btn-xs">Fulfill (#@eligibleCopies.First().CopyId)</button>
                                         </form>
                                     }
                                     else
                                     {
-                                        <span style="font-size: 11px; color: var(--jy-badge-red-text);">No copies free</span>
+                                        <span class="jy-res-no-copies">No copies free</span>
                                     }
                                 }
                                 else
                                 {
-                                    <span style="font-size: 12px; color: var(--jy-text-muted);">Allocated</span>
+                                    <span class="jy-cell-sub">Allocated</span>
                                 }
                             </td>
                         </tr>

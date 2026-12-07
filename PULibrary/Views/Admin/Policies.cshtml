@@ -3,6 +3,10 @@
     ViewData["Title"] = "Roles & policies";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/policies.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">GOVERNANCE / CIRCULATION RULES</div>
     <div class="jy-title-row">
@@ -25,15 +29,15 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-policies-table">
             <thead>
                 <tr>
-                    <th style="width: 20%;">ROLE</th>
-                    <th style="width: 15%;">USERS</th>
-                    <th style="width: 15%;">LOAN DAYS</th>
-                    <th style="width: 15%;">MAX LOANS</th>
-                    <th style="width: 15%;">MAX RENEWALS</th>
-                    <th style="width: 20%;">ACTION</th>
+                    <th>ROLE</th>
+                    <th>USERS</th>
+                    <th>LOAN DAYS</th>
+                    <th>MAX LOANS</th>
+                    <th>MAX RENEWALS</th>
+                    <th>ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -41,24 +45,24 @@
                 {
                     <tr>
                         <td>
-                            <div style="font-weight: 600; font-size: 15px; color: var(--jy-primary-dark);">@role.RoleName</div>
+                            <div class="jy-policy-role-name">@role.RoleName</div>
                         </td>
-                        <td style="font-size: 14px; font-weight: 600; color: var(--jy-primary-green);">
+                        <td class="jy-cell-title">
                             @role.Users.Count reader(s)
                         </td>
                         <form asp-action="UpdatePolicy" method="post">
                             <input type="hidden" name="policyId" value="@(role.Policy?.PolicyId ?? 0)" />
                             <td>
-                                <input type="number" name="loanDays" value="@(role.Policy?.LoanDays ?? 14)" class="form-control jy-form-control p-1" style="width: 80px;" />
+                                <input type="number" name="loanDays" value="@(role.Policy?.LoanDays ?? 14)" class="form-control jy-form-control p-1 jy-policy-input" />
                             </td>
                             <td>
-                                <input type="number" name="maxLoans" value="@(role.Policy?.MaxLoans ?? 3)" class="form-control jy-form-control p-1" style="width: 80px;" />
+                                <input type="number" name="maxLoans" value="@(role.Policy?.MaxLoans ?? 3)" class="form-control jy-form-control p-1 jy-policy-input" />
                             </td>
                             <td>
-                                <input type="number" name="maxRenewals" value="@(role.Policy?.MaxRenewals ?? 1)" class="form-control jy-form-control p-1" style="width: 80px;" />
+                                <input type="number" name="maxRenewals" value="@(role.Policy?.MaxRenewals ?? 1)" class="form-control jy-form-control p-1 jy-policy-input" />
                             </td>
                             <td>
-                                <button type="submit" class="jy-btn-secondary p-1 px-3" style="font-size: 12px;">Save Policy</button>
+                                <button type="submit" class="jy-btn-secondary jy-policy-save-btn">Save Policy</button>
                             </td>
                         </form>
                     </tr>

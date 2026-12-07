@@ -1,0 +1,109 @@
+/* Styles specific to Views/User/Profile.cshtml */
+
+.jy-profile-customize-btn {
+    height: auto;
+    font-size: 12px;
+    padding: 4px 10px;
+}
+
+.jy-profile-avatar-lg {
+    width: 64px;
+    height: 64px;
+    font-size: 25px;
+    font-family: var(--font-heading);
+    color: var(--jy-primary-green);
+}
+
+.jy-profile-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-profile-field-val {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.jy-profile-timestamps {
+    border-top: 1px solid var(--jy-border);
+}
+
+.jy-profile-role-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--jy-primary-dark);
+    margin-bottom: 4px;
+}
+
+.jy-profile-role-desc {
+    font-size: 13px;
+    color: var(--jy-text-muted);
+    line-height: 1.4;
+}
+
+.jy-profile-tip {
+    padding: 12px;
+    font-size: 12px;
+}
+
+.jy-profile-loans-table th:nth-child(1) { width: 35%; }
+.jy-profile-loans-table th:nth-child(2) { width: 15%; }
+.jy-profile-loans-table th:nth-child(3) { width: 15%; }
+.jy-profile-loans-table th:nth-child(4) { width: 10%; }
+.jy-profile-loans-table th:nth-child(5) { width: 13%; }
+.jy-profile-loans-table th:nth-child(6) { width: 12%; }
+
+.jy-profile-res-table th:nth-child(1) { width: 15%; }
+.jy-profile-res-table th:nth-child(2) { width: 35%; }
+.jy-profile-res-table th:nth-child(3) { width: 20%; }
+.jy-profile-res-table th:nth-child(4) { width: 20%; }
+.jy-profile-res-table th:nth-child(5) { width: 10%; }
+
+.jy-profile-renewals {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.jy-profile-cancel-btn {
+    font-size: 12px;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.jy-profile-returned-date {
+    font-size: 13px;
+    color: var(--jy-primary-green);
+}
+
+.jy-profile-modal-label {
+    font-size: 13px;
+}
+
+.jy-profile-modal-label-strong {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.jy-profile-modal-input-lg {
+    height: 42px;
+    font-size: 14.5px;
+}
+
+.jy-profile-modal-hint {
+    font-size: 12.5px;
+    color: var(--jy-text-muted);
+    margin-top: 4px;
+}
+
+.jy-profile-modal-footer {
+    background-color: var(--jy-sidebar-bg);
+}
+
+.jy-profile-modal-footer .jy-btn-primary,
+.jy-profile-modal-footer .jy-btn-secondary {
+    height: 42px;
+    padding: 0 22px;
+}

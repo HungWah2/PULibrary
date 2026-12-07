@@ -603,7 +603,8 @@ public class AdminController : Controller
             .Include(r => r.User)
             .Include(r => r.Book)
             .Include(r => r.FulfilledCopy)
-            .Where(r => r.Status == "FULFILLED")
+            .Where(r => r.FulfilledCopy != null && r.FulfilledCopy.Status == "Reserved"
+                        && (r.Status == "READY" || r.Status == "FULFILLED"))
             .OrderBy(r => r.ReservedAt)
             .ToListAsync();
 
@@ -628,9 +629,10 @@ public class AdminController : Controller
             .Include(r => r.FulfilledCopy)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationId);
 
-        if (res == null || res.Status != "FULFILLED" || res.FulfilledCopy == null || res.User == null)
+        if (res == null || res.FulfilledCopy == null || res.User == null
+            || (res.Status != "READY" && !(res.Status == "FULFILLED" && res.FulfilledCopy.Status == "Reserved")))
         {
-            TempData["ErrorMessage"] = "Fulfilled reservation not found or invalid.";
+            TempData["ErrorMessage"] = "Held reservation not found or already checked out.";
             return RedirectToAction(nameof(Circulation));
         }
 
@@ -647,8 +649,9 @@ public class AdminController : Controller
             ProcessedBy = HttpContext.Session.GetInt32("UserId") ?? 1001
         };
 
+        // res_status_enum allows: PENDING, READY, FULFILLED, CANCELLED, REJECTED
         res.FulfilledCopy.Status = "Borrowed";
-        res.Status = "COMPLETED";
+        res.Status = "FULFILLED";
 
         _context.Loans.Add(loan);
         await _context.SaveChangesAsync();
@@ -819,7 +822,7 @@ public class AdminController : Controller
         }
 
         res.FulfilledCopyId = copy.CopyId;
-        res.Status = "FULFILLED";
+        res.Status = "READY";
         copy.Status = "Reserved";
 
         await _context.SaveChangesAsync();

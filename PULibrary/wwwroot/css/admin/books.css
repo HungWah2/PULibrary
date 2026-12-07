@@ -1,0 +1,32 @@
+/* Styles specific to Views/Admin/Books.cshtml */
+
+.jy-books-filters-row {
+    font-size: 13px;
+}
+
+.jy-books-clear-link {
+    font-size: 13px;
+}
+
+.jy-books-table th:nth-child(1) { width: 32%; }
+.jy-books-table th:nth-child(2) { width: 28%; }
+.jy-books-table th:nth-child(3) { width: 15%; }
+.jy-books-table th:nth-child(4) { width: 12%; }
+.jy-books-table th:nth-child(5) { width: 13%; text-align: right; }
+
+.jy-books-meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.jy-books-authors {
+    color: var(--jy-primary-green);
+    font-size: 13px;
+}
+
+.jy-books-avail-label {
+    font-size: 11px;
+    color: var(--jy-text-muted);
+    margin-top: 2px;
+}

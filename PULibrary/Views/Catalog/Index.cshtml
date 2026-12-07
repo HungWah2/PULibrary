@@ -6,6 +6,11 @@
     string searchQuery = ViewBag.Search as string ?? "";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/shared/book-cover.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog/index.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">READER CATALOG / DISCOVER</div>
     <div class="jy-title-row">
@@ -15,24 +20,24 @@
 </div>
 
 <!-- Search & filter bar -->
-<div class="jy-panel" style="padding: 16px 20px;">
+<div class="jy-panel jy-filter-panel">
     <form method="get" asp-action="Index" class="d-flex flex-column gap-3">
         <div class="d-flex gap-3 align-items-center">
-            <div class="input-group" style="flex: 1;">
-                <span class="input-group-text" style="background-color:#fffdf8; border-color:var(--jy-border);">
+            <div class="input-group jy-search-group">
+                <span class="input-group-text jy-search-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6c746b" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </span>
                 <input type="text" name="search" value="@searchQuery" class="form-control jy-form-control" placeholder="Search by title, ISBN, or author..." />
             </div>
-            <button type="submit" class="jy-btn-primary" style="height: 42px;">Search Collection</button>
+            <button type="submit" class="jy-btn-primary jy-btn-tall">Search Collection</button>
         </div>
 
         <div class="d-flex gap-2 align-items-center flex-wrap">
-            <span style="font-size: 12px; color: var(--jy-text-muted); font-weight: 600;">FILTER BY CATEGORY:</span>
-            <a asp-action="Index" asp-route-search="@searchQuery" class="@(string.IsNullOrEmpty(selectedCat) ? "jy-btn-primary" : "jy-btn-secondary")" style="font-size: 12px; padding: 4px 12px;">All</a>
+            <span class="jy-catalog-filter-label">FILTER BY CATEGORY:</span>
+            <a asp-action="Index" asp-route-search="@searchQuery" class="@(string.IsNullOrEmpty(selectedCat) ? "jy-btn-primary" : "jy-btn-secondary") jy-catalog-chip">All</a>
             @foreach (var c in categories)
             {
-                <a asp-action="Index" asp-route-category="@c" asp-route-search="@searchQuery" class="@(selectedCat == c ? "jy-btn-primary" : "jy-btn-secondary")" style="font-size: 12px; padding: 4px 12px;">@c</a>
+                <a asp-action="Index" asp-route-category="@c" asp-route-search="@searchQuery" class="@(selectedCat == c ? "jy-btn-primary" : "jy-btn-secondary") jy-catalog-chip">@c</a>
             }
         </div>
     </form>
@@ -50,20 +55,20 @@
             <div class="jy-panel h-100 justify-content-between">
                 <div class="d-flex gap-3 align-items-start">
                     <!-- Book cover -->
-                    <div class="jy-book-cover-thumb" style="width: 58px; height: 80px; padding: 6px;">
-                        <div class="jy-cover-title" style="font-size: 8px;">@book.Title</div>
+                    <div class="jy-book-cover-thumb jy-catalog-card-cover">
+                        <div class="jy-cover-title">@book.Title</div>
                         <div class="jy-cover-rule"></div>
-                        <div class="jy-cover-author" style="font-size: 5px;">@(authors.FirstOrDefault() ?? "")</div>
+                        <div class="jy-cover-author">@(authors.FirstOrDefault() ?? "")</div>
                     </div>
 
-                    <div style="flex: 1; min-width: 0;">
-                        <a asp-action="Detail" asp-route-id="@book.BookId" style="text-decoration: none;">
-                            <h3 style="font-family: var(--font-heading); font-size: 18px; color: var(--jy-primary-green); margin-bottom: 4px; line-height: 1.25;">@book.Title</h3>
+                    <div class="jy-catalog-card-body">
+                        <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-catalog-card-link">
+                            <h3 class="jy-catalog-card-title">@book.Title</h3>
                         </a>
-                        <div style="font-size: 13px; color: var(--jy-text-muted); margin-bottom: 6px;">
+                        <div class="jy-catalog-card-authors">
                             @(authors.Any() ? string.Join(", ", authors) : "Unknown author")
                         </div>
-                        <div style="font-size: 12px; color: var(--jy-text-muted); margin-bottom: 8px;">
+                        <div class="jy-catalog-card-meta">
                             Language: @book.Language · Edition @book.Edition
                         </div>
 
@@ -75,9 +80,9 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid var(--jy-border);">
-                    <span style="font-size: 12px; color: var(--jy-text-muted);">Book #@book.BookId</span>
-                    <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-btn-secondary" style="font-size: 12px;">View &amp; Reserve →</a>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 jy-catalog-card-footer">
+                    <span class="jy-cell-sub">Book #@book.BookId</span>
+                    <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-btn-secondary jy-catalog-card-btn">View &amp; Reserve →</a>
                 </div>
             </div>
         </div>
@@ -91,22 +96,22 @@
     int totalCount = ViewBag.TotalCount ?? Model.Count;
     int pageSize = ViewBag.PageSize ?? 9;
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid var(--jy-border);">
-        <div style="font-size: 13.5px; color: var(--jy-text-muted);">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 jy-pagination">
+        <div class="jy-pagination-info">
             Showing <strong>@((currentPage - 1) * pageSize + 1)–@(Math.Min(currentPage * pageSize, totalCount))</strong> of <strong>@totalCount</strong> catalog titles
         </div>
         <div class="d-flex gap-1 align-items-center">
             @if (currentPage > 1)
             {
-                <a asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="jy-btn-secondary" style="height: 36px; padding: 0 14px; font-size: 13px;">← Previous</a>
+                <a asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="jy-btn-secondary jy-page-btn">← Previous</a>
             }
             @for (int i = 1; i <= totalPages; i++)
             {
-                <a asp-action="Index" asp-route-page="@i" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="@(i == currentPage ? "jy-btn-primary" : "jy-btn-secondary")" style="height: 36px; min-width: 36px; padding: 0 10px; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">@i</a>
+                <a asp-action="Index" asp-route-page="@i" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="@(i == currentPage ? "jy-btn-primary" : "jy-btn-secondary") jy-page-num">@i</a>
             }
             @if (currentPage < totalPages)
             {
-                <a asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="jy-btn-secondary" style="height: 36px; padding: 0 14px; font-size: 13px;">Next →</a>
+                <a asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-search="@searchQuery" asp-route-category="@selectedCat" class="jy-btn-secondary jy-page-btn">Next →</a>
             }
         </div>
     </div>

@@ -3,6 +3,10 @@
     ViewData["Title"] = "Users";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/users.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">MEMBERSHIP / ACCOUNTS</div>
     <div class="jy-title-row">
@@ -21,16 +25,16 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-users-table">
             <thead>
                 <tr>
-                    <th style="width: 12%;">USER ID</th>
-                    <th style="width: 23%;">NAME & USERNAME</th>
-                    <th style="width: 16%;">ROLE</th>
-                    <th style="width: 19%;">CONTACT</th>
-                    <th style="width: 10%;">ACTIVE LOANS</th>
-                    <th style="width: 10%;">STATUS</th>
-                    <th style="width: 10%;">ACTION</th>
+                    <th>USER ID</th>
+                    <th>NAME & USERNAME</th>
+                    <th>ROLE</th>
+                    <th>CONTACT</th>
+                    <th>ACTIVE LOANS</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -42,25 +46,25 @@
                     int activeCount = user.Loans.Count(l => l.ReturnedAt == null);
                     short maxLoans = user.Role?.Policy?.MaxLoans ?? 0;
                     <tr>
-                        <td style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">
+                        <td class="jy-cell-title-dark">
                             #@user.UserId
                         </td>
                         <td>
-                            <div style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">@user.Name</div>
-                            <div style="font-size: 12px; color: var(--jy-text-muted);">@@@user.Username</div>
+                            <div class="jy-cell-title-dark">@user.Name</div>
+                            <div class="jy-cell-sub">@@@user.Username</div>
                         </td>
                         <td>
-                            <div style="font-weight: 600; color: var(--jy-primary-green);">@user.Role?.RoleName</div>
+                            <div class="jy-cell-title">@user.Role?.RoleName</div>
                         </td>
                         <td>
-                            <div style="font-size: 13px; color: var(--jy-primary-dark);">@user.Email</div>
-                            <div style="font-size: 12px; color: var(--jy-text-muted);">Phone: @user.Phone</div>
+                            <div class="jy-user-email">@user.Email</div>
+                            <div class="jy-cell-sub">Phone: @user.Phone</div>
                         </td>
                         <td>
-                            <span style="font-weight: 600; color: @(activeCount >= maxLoans ? "var(--jy-badge-red-text)" : "var(--jy-primary-dark)");">
+                            <span class="jy-user-loan-count @(activeCount >= maxLoans ? "jy-cell-danger" : "")">
                                 @activeCount / @maxLoans
                             </span>
-                            <span style="font-size: 11px; color: var(--jy-text-muted);">allowed</span>
+                            <span class="jy-cell-sub-sm">allowed</span>
                         </td>
                         <td>
                             @if (user.Status == "Active")
@@ -77,50 +81,50 @@
                             }
                         </td>
                         <td>
-                            <button type="button" class="jy-btn-secondary" style="font-size: 11px; padding: 3px 8px;" data-bs-toggle="modal" data-bs-target="#editUserModal-@user.UserId">
+                            <button type="button" class="jy-btn-secondary jy-user-edit-btn" data-bs-toggle="modal" data-bs-target="#editUserModal-@user.UserId">
                                 Edit ✎
                             </button>
 
                             <!-- Edit Modal for this User -->
                             <div class="modal fade" id="editUserModal-@user.UserId" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content" style="background-color: #fffdf8; border: 1px solid var(--jy-border); border-radius: 10px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);">
-                                        <div class="modal-header" style="background-color: #fffdf8; border-bottom: 1px solid var(--jy-border); padding: 16px 20px;">
+                                    <div class="modal-content">
+                                        <div class="modal-header jy-modal-header jy-user-modal-header">
                                             <div>
-                                                <h5 class="modal-title" style="font-family: var(--font-heading); font-size: 18px; color: var(--jy-primary-dark); margin: 0;">
+                                                <h5 class="modal-title jy-modal-title jy-user-modal-title">
                                                     Edit Account: @user.Name
                                                 </h5>
-                                                <div style="font-size: 12px; color: var(--jy-text-muted);">User #@user.UserId · @@@user.Username</div>
+                                                <div class="jy-cell-sub">User #@user.UserId · @@@user.Username</div>
                                             </div>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <form asp-action="UpdateUser" method="post">
                                             <input type="hidden" name="userId" value="@user.UserId" />
-                                            <div class="modal-body d-flex flex-column gap-3" style="padding: 20px;">
+                                            <div class="modal-body d-flex flex-column gap-3 jy-user-modal-body">
                                                 <div>
-                                                    <label class="jy-form-label" style="font-size: 13px;">Full name *</label>
+                                                    <label class="jy-form-label jy-user-modal-label">Full name *</label>
                                                     <input type="text" name="name" value="@user.Name" required maxlength="30" class="form-control jy-form-control" />
                                                 </div>
                                                 <div class="row g-2">
                                                     <div class="col-md-7">
-                                                        <label class="jy-form-label" style="font-size: 13px;">Email address *</label>
+                                                        <label class="jy-form-label jy-user-modal-label">Email address *</label>
                                                         <input type="email" name="email" value="@user.Email" required maxlength="100" class="form-control jy-form-control" />
                                                     </div>
                                                     <div class="col-md-5">
-                                                        <label class="jy-form-label" style="font-size: 13px;">Phone number *</label>
+                                                        <label class="jy-form-label jy-user-modal-label">Phone number *</label>
                                                         <input type="tel" name="phone" value="@user.Phone" required maxlength="10" class="form-control jy-form-control" />
                                                     </div>
                                                 </div>
                                                 <div class="row g-2">
                                                     <div class="col-md-6">
-                                                        <label class="jy-form-label" style="font-size: 13px;">Account status</label>
+                                                        <label class="jy-form-label jy-user-modal-label">Account status</label>
                                                         <select name="status" class="form-select jy-form-control">
                                                             <option value="Active" selected="@(user.Status == "Active")">Active</option>
                                                             <option value="Suspend" selected="@(user.Status != "Active")">Suspended</option>
                                                         </select>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <label class="jy-form-label" style="font-size: 13px;">Assigned role</label>
+                                                        <label class="jy-form-label jy-user-modal-label">Assigned role</label>
                                                         <select name="roleId" class="form-select jy-form-control">
                                                             @foreach (var r in allRoles)
                                                             {
@@ -130,9 +134,9 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="modal-footer" style="border-top: 1px solid var(--jy-border); padding: 16px 20px; background-color: var(--jy-sidebar-bg); display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
-                                                <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal" style="height: 42px; padding: 0 22px; font-size: 14px; font-weight: 600;">Cancel</button>
-                                                <button type="submit" class="jy-btn-primary" style="height: 42px; padding: 0 22px; font-size: 14px; font-weight: 600;">Save changes</button>
+                                            <div class="modal-footer jy-modal-footer jy-user-modal-footer">
+                                                <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="jy-btn-primary">Save changes</button>
                                             </div>
                                         </form>
                                     </div>

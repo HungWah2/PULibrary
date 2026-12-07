@@ -3,6 +3,10 @@
     ViewData["Title"] = "Dashboard";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/dashboard.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">YOUR LIBRARY AT A GLANCE</div>
     <div class="jy-title-row">
@@ -67,13 +71,13 @@
             </div>
 
             <div class="jy-table-container">
-                <table class="jy-table">
+                <table class="jy-table jy-dash-overdue-table">
                     <thead>
                         <tr>
-                            <th style="width: 45%;">BOOK / BORROWER</th>
-                            <th style="width: 25%;">DUE AT</th>
-                            <th style="width: 15%;">DERIVED STATE</th>
-                            <th style="width: 15%;">ACTION</th>
+                            <th>BOOK / BORROWER</th>
+                            <th>DUE AT</th>
+                            <th>DERIVED STATE</th>
+                            <th>ACTION</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -83,12 +87,12 @@
                             {
                                 <tr>
                                     <td>
-                                        <div style="font-weight: 600; color: var(--jy-primary-dark); font-size: 14px;">@loan.BookTitle</div>
-                                        <div style="color: var(--jy-text-muted); font-size: 12px;">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
+                                        <div class="jy-cell-title-dark">@loan.BookTitle</div>
+                                        <div class="jy-cell-sub">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
                                     </td>
                                     <td>
-                                        <div style="font-size: 14px; color: var(--jy-primary-dark);">@loan.DueAt.ToString("dd MMM yyyy")</div>
-                                        <div style="font-size: 12px; color: var(--jy-text-muted);">@loan.DueAt.ToString("HH:mm")</div>
+                                        <div class="jy-cell-primary">@loan.DueAt.ToString("dd MMM yyyy")</div>
+                                        <div class="jy-cell-sub">@loan.DueAt.ToString("HH:mm")</div>
                                     </td>
                                     <td>
                                         <span class="jy-badge jy-badge-overdue">
@@ -96,7 +100,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <form asp-action="ReturnLoan" method="post" style="display:inline;">
+                                        <form asp-action="ReturnLoan" method="post" class="d-inline">
                                             <input type="hidden" name="loanId" value="@loan.LoanId" />
                                             <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
                                             <button type="submit" class="btn btn-link p-0 jy-btn-link">Return →</button>
@@ -115,7 +119,7 @@
                 </table>
             </div>
 
-            <div style="font-size: 12px; color: var(--jy-text-muted);">
+            <div class="jy-text-muted-xs">
                 Active = returned_at is empty. Overdue = active and due_at has passed.
             </div>
         </div>
@@ -130,12 +134,12 @@
             </div>
 
             <div class="jy-table-container">
-                <table class="jy-table">
+                <table class="jy-table jy-dash-active-table">
                     <thead>
                         <tr>
-                            <th style="width: 55%;">BOOK / BORROWER</th>
-                            <th style="width: 20%;">COPY</th>
-                            <th style="width: 25%;">DUE AT</th>
+                            <th>BOOK / BORROWER</th>
+                            <th>COPY</th>
+                            <th>DUE AT</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -145,15 +149,15 @@
                             {
                                 <tr>
                                     <td>
-                                        <div style="font-weight: 600; color: var(--jy-primary-dark); font-size: 14px;">@loan.BookTitle</div>
-                                        <div style="color: var(--jy-text-muted); font-size: 12px;">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
+                                        <div class="jy-cell-title-dark">@loan.BookTitle</div>
+                                        <div class="jy-cell-sub">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
                                     </td>
-                                    <td style="font-size: 14px; color: var(--jy-primary-dark);">
+                                    <td class="jy-cell-primary">
                                         @loan.CopyId
                                     </td>
                                     <td>
-                                        <div style="font-size: 14px; color: var(--jy-primary-green); font-weight: 500;">@loan.DueAt.ToString("dd MMM yyyy")</div>
-                                        <div style="font-size: 12px; color: var(--jy-text-muted);">@loan.DueAt.ToString("HH:mm")</div>
+                                        <div class="jy-dash-due-future">@loan.DueAt.ToString("dd MMM yyyy")</div>
+                                        <div class="jy-cell-sub">@loan.DueAt.ToString("HH:mm")</div>
                                     </td>
                                 </tr>
                             }
@@ -207,8 +211,8 @@
             @if (Model.PendingReservation != null)
             {
                 <div>
-                    <div style="font-weight: 600; font-size: 15px; color: var(--jy-primary-dark);">@Model.PendingReservation.BookTitle</div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">
+                    <div class="jy-dash-item-title">@Model.PendingReservation.BookTitle</div>
+                    <div class="jy-text-muted-sm">
                         @Model.PendingReservation.ReaderName · User @Model.PendingReservation.UserId · Book @Model.PendingReservation.BookId
                     </div>
                 </div>
@@ -219,8 +223,8 @@
                     </span>
                 </div>
 
-                <div style="font-size: 13px; color: var(--jy-text-muted); line-height: 1.4;">
-                    @(Model.PendingReservation.SuggestedAvailableCopyId.HasValue 
+                <div class="jy-dash-note">
+                    @(Model.PendingReservation.SuggestedAvailableCopyId.HasValue
                         ? $"Copy {Model.PendingReservation.SuggestedAvailableCopyId.Value} is available. Reserve the title first, then allocate the matching copy."
                         : "No available copy in stock right now for this title.")
                 </div>
@@ -237,7 +241,7 @@
             }
             else
             {
-                <div class="text-muted py-2" style="font-size: 13px;">All readers are satisfied; no pending reservations in queue.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">All readers are satisfied; no pending reservations in queue.</div>
             }
         </div>
 
@@ -255,24 +259,24 @@
             @if (Model.FulfilledReservation != null)
             {
                 <div>
-                    <div style="font-weight: 600; font-size: 15px; color: var(--jy-primary-dark);">@Model.FulfilledReservation.BookTitle</div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">@Model.FulfilledReservation.ReaderName · User @Model.FulfilledReservation.UserId</div>
+                    <div class="jy-dash-item-title">@Model.FulfilledReservation.BookTitle</div>
+                    <div class="jy-text-muted-sm">@Model.FulfilledReservation.ReaderName · User @Model.FulfilledReservation.UserId</div>
                 </div>
 
                 <div>
                     <div class="jy-inv-label">FULFILLED COPY</div>
-                    <div style="font-size: 14px; font-weight: 600; color: var(--jy-primary-dark);">
+                    <div class="jy-cell-title-dark">
                         @(Model.FulfilledReservation.FulfilledCopyId?.ToString() ?? "—") · Book @Model.FulfilledReservation.BookId
                     </div>
                 </div>
 
-                <div style="font-size: 13px; color: var(--jy-text-muted);">
+                <div class="jy-text-muted-sm">
                     Reserved @Model.FulfilledReservation.ReservedAt.ToString("dd MMM yyyy 'at' HH:mm")
                 </div>
             }
             else
             {
-                <div class="text-muted py-2" style="font-size: 13px;">No fulfilled reservations yet.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">No fulfilled reservations yet.</div>
             }
         </div>
 
@@ -290,8 +294,8 @@
             @if (Model.CopyInRepair != null)
             {
                 <div>
-                    <div style="font-weight: 600; font-size: 15px; color: var(--jy-primary-dark);">@Model.CopyInRepair.BookTitle</div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">
+                    <div class="jy-dash-item-title">@Model.CopyInRepair.BookTitle</div>
+                    <div class="jy-text-muted-sm">
                         Condition: @Model.CopyInRepair.CopyCondition.ToLower() · Shelf: @Model.CopyInRepair.ShelfLocation
                     </div>
                 </div>
@@ -302,7 +306,7 @@
                     </span>
                 </div>
 
-                <div style="font-size: 13px; color: var(--jy-text-muted); line-height: 1.4;">
+                <div class="jy-dash-note">
                     Copy @Model.CopyInRepair.CopyId is damaged and unavailable while in repair. Manage its condition or report a lost copy from Copies.
                 </div>
 
@@ -310,7 +314,7 @@
             }
             else
             {
-                <div class="text-muted py-2" style="font-size: 13px;">All collection copies are in fair or good condition.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">All collection copies are in fair or good condition.</div>
             }
         </div>
     </div>

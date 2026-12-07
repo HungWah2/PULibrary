@@ -10,6 +10,10 @@
     if (string.IsNullOrEmpty(initials)) initials = "U";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/user/profile.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">USER DIRECTORY / USER @Model.UserId</div>
     <div class="jy-title-row">
@@ -27,21 +31,21 @@
                 <div>
                     <div class="jy-panel-heading-title">Reader profile</div>
                 </div>
-                <button type="button" class="jy-btn-secondary" data-bs-toggle="modal" data-bs-target="#customizeAccountModal" style="font-size: 12px; padding: 4px 10px;">
+                <button type="button" class="jy-btn-secondary jy-profile-customize-btn" data-bs-toggle="modal" data-bs-target="#customizeAccountModal">
                     ⚙ Customize profile
                 </button>
             </div>
 
             <!-- Identity row with 64px avatar -->
             <div class="d-flex align-items-center gap-3">
-                <div class="jy-avatar" style="width: 64px; height: 64px; font-size: 25px; font-family: var(--font-heading); color: var(--jy-primary-green);">
+                <div class="jy-avatar jy-profile-avatar-lg">
                     @initials
                 </div>
-                <div style="flex: 1;">
-                    <div style="font-weight: 600; font-size: 16px; color: var(--jy-primary-dark);">
+                <div class="flex-grow-1">
+                    <div class="jy-profile-name">
                         @Model.Name · User @Model.UserId
                     </div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">
+                    <div class="jy-text-muted-sm">
                         Username: @Model.Username
                     </div>
                 </div>
@@ -63,25 +67,25 @@
 
             <!-- Contact info -->
             <div class="d-flex gap-4 pt-2">
-                <div style="flex: 1;">
+                <div class="flex-grow-1">
                     <div class="jy-inv-label">EMAIL</div>
-                    <div style="font-size: 14px; font-weight: 500;">@Model.Email</div>
+                    <div class="jy-profile-field-val">@Model.Email</div>
                 </div>
-                <div style="flex: 1;">
+                <div class="flex-grow-1">
                     <div class="jy-inv-label">PHONE</div>
-                    <div style="font-size: 14px; font-weight: 500;">@Model.Phone</div>
+                    <div class="jy-profile-field-val">@Model.Phone</div>
                 </div>
             </div>
 
             <!-- Timestamps -->
-            <div class="d-flex gap-4 pt-2" style="border-top: 1px solid var(--jy-border);">
-                <div style="flex: 1;">
+            <div class="d-flex gap-4 pt-2 jy-profile-timestamps">
+                <div class="flex-grow-1">
                     <div class="jy-inv-label">CREATED AT</div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</div>
+                    <div class="jy-text-muted-sm">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</div>
                 </div>
-                <div style="flex: 1;">
+                <div class="flex-grow-1">
                     <div class="jy-inv-label">UPDATED AT</div>
-                    <div style="font-size: 13px; color: var(--jy-text-muted);">@(Model.UpdatedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</div>
+                    <div class="jy-text-muted-sm">@(Model.UpdatedAt?.ToString("dd MMM yyyy HH:mm") ?? "—")</div>
                 </div>
             </div>
         </div>
@@ -98,15 +102,15 @@
                     </div>
                 </div>
 
-                <div style="font-weight: 600; font-size: 16px; color: var(--jy-primary-dark); margin-bottom: 4px;">
+                <div class="jy-profile-role-name">
                     @(Model.Role?.RoleName ?? "Reader")
                 </div>
-                <div style="font-size: 13px; color: var(--jy-text-muted); line-height: 1.4;">
+                <div class="jy-profile-role-desc">
                     Policy @Model.Role?.Policy?.PolicyId · @Model.Role?.Policy?.LoanDays days loan duration · @Model.Role?.Policy?.MaxLoans concurrent loans · @Model.Role?.Policy?.MaxRenewals renewals allowed
                 </div>
             </div>
 
-            <div class="jy-tip-box mt-3" style="padding: 12px; font-size: 12px;">
+            <div class="jy-tip-box mt-3 jy-profile-tip">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                 <span>Terms apply automatically to all borrow requests and renewals.</span>
             </div>
@@ -127,15 +131,15 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-profile-loans-table">
             <thead>
                 <tr>
-                    <th style="width: 35%;">BOOK / LINKED IDS</th>
-                    <th style="width: 15%;">BORROWED AT</th>
-                    <th style="width: 15%;">DUE AT</th>
-                    <th style="width: 10%;">RENEWALS</th>
-                    <th style="width: 13%;">DERIVED STATE</th>
-                    <th style="width: 12%;">ACTIONS</th>
+                    <th>BOOK / LINKED IDS</th>
+                    <th>BORROWED AT</th>
+                    <th>DUE AT</th>
+                    <th>RENEWALS</th>
+                    <th>DERIVED STATE</th>
+                    <th>ACTIONS</th>
                 </tr>
             </thead>
             <tbody>
@@ -145,23 +149,23 @@
                     {
                         <tr>
                             <td>
-                                <div style="font-weight: 600; font-size: 14px; color: var(--jy-primary-green);">
+                                <div class="jy-cell-title">
                                     @loan.Copy?.Book?.Title
                                 </div>
-                                <div style="font-size: 12px; color: var(--jy-text-muted);">
+                                <div class="jy-cell-sub">
                                     Book @loan.Copy?.BookId · Copy @loan.CopyId · Loan #@loan.LoanId
                                 </div>
                             </td>
-                            <td style="font-size: 13px; color: var(--jy-text-muted);">
+                            <td class="jy-text-muted-sm">
                                 @loan.BorrowedAt.ToString("dd MMM yyyy")
                             </td>
                             <td>
-                                <div style="font-size: 14px; font-weight: 600; color: @(loan.IsOverdue ? "var(--jy-badge-red-text)" : "var(--jy-primary-dark)");">
+                                <div class="jy-cell-title-dark @(loan.IsOverdue ? "jy-cell-danger" : "")">
                                     @loan.DueAt.ToString("dd MMM yyyy")
                                 </div>
-                                <div style="font-size: 11px; color: var(--jy-text-muted);">@loan.DueAt.ToString("HH:mm")</div>
+                                <div class="jy-cell-sub-sm">@loan.DueAt.ToString("HH:mm")</div>
                             </td>
-                            <td style="font-size: 13px; font-weight: 500;">
+                            <td class="jy-profile-renewals">
                                 @loan.RenewalCount / @(Model.Role?.Policy?.MaxRenewals ?? 1)
                             </td>
                             <td>
@@ -181,14 +185,14 @@
                             <td>
                                 @if (loan.RenewalCount < (Model.Role?.Policy?.MaxRenewals ?? 1))
                                 {
-                                    <form asp-action="Renew" method="post" style="display:inline;">
+                                    <form asp-action="Renew" method="post" class="d-inline">
                                         <input type="hidden" name="loanId" value="@loan.LoanId" />
-                                        <button type="submit" class="jy-btn-secondary p-1 px-2" style="font-size: 12px;">Renew loan →</button>
+                                        <button type="submit" class="jy-btn-secondary jy-btn-xs">Renew loan →</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <span style="font-size: 11px; color: var(--jy-text-muted);">Max renewals reached</span>
+                                    <span class="jy-cell-sub-sm">Max renewals reached</span>
                                 }
                             </td>
                         </tr>
@@ -215,14 +219,14 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-profile-res-table">
             <thead>
                 <tr>
-                    <th style="width: 15%;">RESERVATION ID</th>
-                    <th style="width: 35%;">TITLE</th>
-                    <th style="width: 20%;">REQUESTED ON</th>
-                    <th style="width: 20%;">HOLD STATUS</th>
-                    <th style="width: 10%;">ACTION</th>
+                    <th>RESERVATION ID</th>
+                    <th>TITLE</th>
+                    <th>REQUESTED ON</th>
+                    <th>HOLD STATUS</th>
+                    <th>ACTION</th>
                 </tr>
             </thead>
             <tbody>
@@ -231,16 +235,16 @@
                     @foreach (var res in reservations)
                     {
                         <tr>
-                            <td style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">
+                            <td class="jy-cell-title-dark">
                                 #@res.ReservationId
                             </td>
                             <td>
-                                <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@res.BookId" style="text-decoration: none;">
-                                    <div style="font-weight: 600; color: var(--jy-primary-green);">@res.Book?.Title ↗</div>
+                                <a asp-controller="Catalog" asp-action="Detail" asp-route-id="@res.BookId" class="text-decoration-none">
+                                    <div class="jy-cell-title">@res.Book?.Title ↗</div>
                                 </a>
-                                <div style="font-size: 12px; color: var(--jy-text-muted);">Book #@res.BookId</div>
+                                <div class="jy-cell-sub">Book #@res.BookId</div>
                             </td>
-                            <td style="font-size: 13px; color: var(--jy-text-muted);">
+                            <td class="jy-text-muted-sm">
                                 @res.ReservedAt.ToString("dd MMM yyyy HH:mm")
                             </td>
                             <td>
@@ -250,10 +254,16 @@
                                         <span class="jy-badge-dot"></span> In Queue
                                     </span>
                                 }
-                                else if (res.Status == "FULFILLED")
+                                else if (res.Status == "READY")
                                 {
                                     <span class="jy-badge jy-badge-available">
                                         <span class="jy-badge-dot"></span> Ready for Pickup (#@res.FulfilledCopyId)
+                                    </span>
+                                }
+                                else if (res.Status == "FULFILLED")
+                                {
+                                    <span class="jy-badge jy-badge-available">
+                                        <span class="jy-badge-dot"></span> Fulfilled (#@res.FulfilledCopyId)
                                     </span>
                                 }
                                 else
@@ -262,16 +272,17 @@
                                 }
                             </td>
                             <td>
-                                @if (res.Status == "PENDING" || res.Status == "FULFILLED")
+                                @if (res.Status == "PENDING" || res.Status == "READY")
                                 {
-                                    <form asp-action="CancelReservation" method="post" style="display:inline;">
+                                    <form asp-action="CancelReservation" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
                                         <input type="hidden" name="reservationId" value="@res.ReservationId" />
-                                        <button type="submit" class="jy-btn-link text-danger" style="font-size: 12px; text-decoration: underline; background: none; border: none; padding: 0;">Cancel</button>
+                                        <button type="submit" class="jy-btn-link text-danger jy-profile-cancel-btn">Cancel</button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <span style="font-size: 12px; color: var(--jy-text-muted);">—</span>
+                                    <span class="jy-cell-sub">—</span>
                                 }
                             </td>
                         </tr>
@@ -313,9 +324,9 @@
                     @foreach (var loan in returnedLoans)
                     {
                         <tr>
-                            <td style="font-weight: 600; color: var(--jy-primary-dark);">@loan.Copy?.Book?.Title</td>
-                            <td style="font-size: 13px; color: var(--jy-text-muted);">@loan.BorrowedAt.ToString("dd MMM yyyy")</td>
-                            <td style="font-size: 13px; color: var(--jy-primary-green);">@loan.ReturnedAt?.ToString("dd MMM yyyy")</td>
+                            <td class="jy-cell-title-dark">@loan.Copy?.Book?.Title</td>
+                            <td class="jy-text-muted-sm">@loan.BorrowedAt.ToString("dd MMM yyyy")</td>
+                            <td class="jy-profile-returned-date">@loan.ReturnedAt?.ToString("dd MMM yyyy")</td>
                             <td>
                                 <span class="jy-badge jy-badge-available">
                                     <span class="jy-badge-dot"></span> Returned
@@ -332,49 +343,50 @@
 <!-- Account Customization Modal -->
 <div class="modal fade" id="customizeAccountModal" tabindex="-1" aria-labelledby="customizeAccountModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="background-color: #fffdf8; border: 1px solid var(--jy-border); border-radius: 10px; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);">
-            <div class="modal-header" style="background-color: #fffdf8; border-bottom: 1px solid var(--jy-border); padding: 18px 24px;">
+        <div class="modal-content">
+            <div class="modal-header jy-modal-header">
                 <div>
-                    <h5 class="modal-title" id="customizeAccountModalLabel" style="font-family: var(--font-heading); font-size: 20px; color: var(--jy-primary-dark); margin: 0;">Customize Account</h5>
-                    <div style="font-size: 12px; color: var(--jy-text-muted); margin-top: 2px;">Update your personal reader details and security settings.</div>
+                    <h5 class="modal-title jy-modal-title" id="customizeAccountModalLabel">Customize Account</h5>
+                    <div class="jy-modal-subtitle">Update your personal reader details and security settings.</div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form asp-action="UpdateProfile" method="post">
+                @Html.AntiForgeryToken()
                 <input type="hidden" name="userId" value="@Model.UserId" />
-                <div class="modal-body d-flex flex-column gap-3" style="padding: 24px;">
+                <div class="modal-body d-flex flex-column gap-3 jy-modal-body">
                     <div>
-                        <label class="jy-form-label" style="font-size: 13px;">Full name *</label>
+                        <label class="jy-form-label jy-profile-modal-label">Full name *</label>
                         <input type="text" name="name" value="@Model.Name" required maxlength="30" class="form-control jy-form-control" placeholder="e.g. Maya Chen" />
-                        <div style="font-size: 11px; color: var(--jy-text-muted); margin-top: 3px;">Max 30 characters as recorded in library systems.</div>
+                        <div class="jy-cell-sub-sm mt-1">Max 30 characters as recorded in library systems.</div>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="jy-form-label" style="font-size: 13px;">Email address *</label>
+                            <label class="jy-form-label jy-profile-modal-label">Email address *</label>
                             <input type="email" name="email" value="@Model.Email" required maxlength="100" class="form-control jy-form-control" placeholder="reader@university.edu" />
                         </div>
                         <div class="col-md-6">
-                            <label class="jy-form-label" style="font-size: 13px;">Phone number *</label>
+                            <label class="jy-form-label jy-profile-modal-label">Phone number *</label>
                             <input type="tel" name="phone" value="@Model.Phone" required maxlength="10" class="form-control jy-form-control" placeholder="10-digit number" />
                         </div>
                     </div>
 
                     <div>
-                        <label class="jy-form-label" style="font-size: 13.5px; font-weight: 600;">Username *</label>
-                        <input type="text" name="username" value="@Model.Username" required maxlength="20" class="form-control jy-form-control" style="height: 42px; font-size: 14.5px;" placeholder="e.g. jlee, mayac" />
-                        <div style="font-size: 12.5px; color: var(--jy-text-muted); margin-top: 4px;">Your library login identifier · up to 20 characters.</div>
+                        <label class="jy-form-label jy-profile-modal-label-strong">Username *</label>
+                        <input type="text" name="username" value="@Model.Username" required maxlength="20" class="form-control jy-form-control jy-profile-modal-input-lg" placeholder="e.g. jlee, mayac" />
+                        <div class="jy-profile-modal-hint">Your library login identifier · up to 20 characters.</div>
                     </div>
 
                     <div>
-                        <label class="jy-form-label" style="font-size: 13.5px; font-weight: 600;">Change password (optional)</label>
-                        <input type="password" name="newPassword" minlength="4" class="form-control jy-form-control" style="height: 42px; font-size: 14.5px;" placeholder="Leave blank to keep existing password" />
-                        <div style="font-size: 12.5px; color: var(--jy-text-muted); margin-top: 4px;">Must be at least 4 characters if changing.</div>
+                        <label class="jy-form-label jy-profile-modal-label-strong">Change password (optional)</label>
+                        <input type="password" name="newPassword" minlength="6" class="form-control jy-form-control jy-profile-modal-input-lg" placeholder="Leave blank to keep existing password" />
+                        <div class="jy-profile-modal-hint">Must be at least 6 characters if changing.</div>
                     </div>
                 </div>
-                <div class="modal-footer" style="border-top: 1px solid var(--jy-border); padding: 16px 24px; background-color: var(--jy-sidebar-bg); display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal" style="height: 42px; padding: 0 22px; font-size: 14px; font-weight: 600;">Cancel</button>
-                    <button type="submit" class="jy-btn-primary" style="height: 42px; padding: 0 22px; font-size: 14px; font-weight: 600;">Save changes</button>
+                <div class="modal-footer jy-modal-footer jy-profile-modal-footer">
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="jy-btn-primary">Save changes</button>
                 </div>
             </form>
         </div>

@@ -1,0 +1,59 @@
+/* Styles specific to Views/Admin/Copies.cshtml */
+
+.jy-copies-search-group {
+    flex: 1;
+    min-width: 240px;
+}
+
+.jy-copies-filter-btn {
+    height: 38px;
+}
+
+.jy-copies-clear-link {
+    font-size: 13px;
+}
+
+.jy-copies-table th:nth-child(1) { width: 12%; }
+.jy-copies-table th:nth-child(2) { width: 33%; }
+.jy-copies-table th:nth-child(3) { width: 18%; }
+.jy-copies-table th:nth-child(4) { width: 25%; }
+.jy-copies-table th:nth-child(5) { width: 12%; text-align: right; }
+
+.jy-copy-shelf {
+    font-size: 14px;
+    color: var(--jy-primary-dark);
+    font-family: monospace;
+    font-weight: 600;
+}
+
+.jy-copy-cond-select {
+    height: 32px;
+    font-size: 12px;
+    width: 95px;
+    padding: 4px 24px 4px 6px;
+}
+
+.jy-copy-status-select {
+    height: 32px;
+    font-size: 12px;
+    width: 105px;
+    padding: 4px 24px 4px 6px;
+}
+
+.jy-copy-save-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+.jy-copy-delete-btn {
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.jy-copy-hint {
+    font-size: 12px;
+    color: var(--jy-text-muted);
+    margin-top: 4px;
+}

@@ -1,0 +1,255 @@
+/* Shared authentication layout styles (used by Account/SignIn and Account/Register) */
+
+.jy-auth-container {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--jy-canvas-bg);
+    width: 100%;
+}
+
+.jy-auth-left {
+    flex: 1 1 50%;
+    width: 50%;
+    min-width: 380px;
+    background-color: #275b46;
+    background: linear-gradient(135deg, #1b3e30 0%, #275b46 100%);
+    color: #fffdf8;
+    padding: clamp(40px, 5vw, 72px) clamp(36px, 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.jy-auth-left-inner {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.jy-auth-left::after {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 220, 201, 0.15) 0%, rgba(212, 220, 201, 0) 70%);
+    pointer-events: none;
+}
+
+.jy-auth-logo {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.jy-auth-kicker {
+    font-size: 13px;
+    font-weight: 700;
+    color: #d4dcc9;
+    letter-spacing: 0.1em;
+}
+
+.jy-editorial-title {
+    font-family: var(--font-heading);
+    font-size: 46px;
+    line-height: 1.18;
+    color: #fffdf8;
+    margin: 20px 0;
+}
+
+.jy-editorial-rule {
+    width: 64px;
+    height: 2px;
+    background-color: #d4dcc9;
+    margin-bottom: 24px;
+}
+
+.jy-auth-lead {
+    font-size: 17px;
+    color: #d4dcc9;
+    max-width: 480px;
+    line-height: 1.5;
+}
+
+.jy-auth-left-footer {
+    font-size: 13px;
+    color: #d4dcc9;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+}
+
+.jy-brand-wordmark {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.jy-brand-wordmark .jy-title {
+    font-family: var(--font-heading);
+    font-size: 25px;
+    color: #fffdf8;
+    line-height: 1.25;
+    letter-spacing: 0.02em;
+}
+
+.jy-brand-wordmark .jy-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: #d4dcc9;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.jy-auth-right {
+    flex: 1 1 50%;
+    width: 50%;
+    min-width: 380px;
+    padding: clamp(40px, 5vw, 72px) clamp(32px, 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--jy-canvas-bg);
+    overflow-y: auto;
+}
+
+.jy-auth-right-inner {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+}
+
+.jy-auth-header-badge {
+    color: var(--jy-primary-green);
+}
+
+.jy-auth-header-badge span {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.jy-auth-heading {
+    font-family: var(--font-heading);
+    font-size: 38px;
+    color: var(--jy-primary-dark);
+    margin-bottom: 8px;
+}
+
+.jy-auth-subtitle {
+    font-size: 16px;
+    color: var(--jy-text-muted);
+    margin-bottom: 24px;
+}
+
+.jy-auth-error {
+    background-color: var(--jy-badge-red-bg);
+    border-left: 3px solid var(--jy-badge-red-text);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    color: var(--jy-badge-red-text);
+}
+
+.jy-auth-error-title {
+    font-weight: 600;
+    font-size: 14.5px;
+}
+
+.jy-auth-error-body {
+    font-size: 13.5px;
+}
+
+.jy-auth-right .jy-form-label {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.jy-auth-right .jy-form-control {
+    height: 46px;
+    font-size: 15px;
+}
+
+.jy-auth-right .jy-form-control::placeholder {
+    color: #8c9389 !important;
+    opacity: 0.45 !important;
+    font-weight: 400 !important;
+    font-size: 14.5px;
+}
+
+.jy-auth-hint {
+    font-size: 13.5px;
+    color: #525c4e;
+    margin-top: 5px;
+}
+
+.jy-auth-submit {
+    height: 44px;
+    padding: 0 28px;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.jy-auth-footer {
+    font-size: 13.5px;
+    color: #525c4e;
+}
+
+.jy-btn-outline {
+    height: 44px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+    border: 1.5px solid var(--jy-primary-green);
+    border-radius: 6px;
+    background-color: #fffdf8;
+    color: var(--jy-primary-green) !important;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.jy-btn-outline:hover {
+    background-color: #e8eee8;
+    color: #1b3e30 !important;
+    border-color: #1b3e30;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+    .jy-auth-container {
+        flex-direction: column;
+    }
+
+    .jy-auth-left,
+    .jy-auth-right {
+        width: 100%;
+        min-width: 100%;
+        padding: 40px 32px;
+    }
+
+    .jy-auth-left-inner,
+    .jy-auth-right-inner {
+        max-width: 100%;
+    }
+}

@@ -1,0 +1,45 @@
+/* Styles specific to Views/Account/SignIn.cshtml */
+
+.jy-auth-form-card {
+    width: 100%;
+    margin: clamp(24px, 4vh, 48px) 0;
+}
+
+.jy-quick-login {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--jy-border);
+}
+
+.jy-quick-login-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--jy-text-muted);
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
+}
+
+.jy-quick-chip {
+    background-color: #fffdf8;
+    border: 1px solid var(--jy-border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--jy-primary-dark);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.jy-quick-chip:hover {
+    border-color: var(--jy-primary-green);
+    color: var(--jy-primary-green);
+    background-color: #f1efea;
+}
+
+.jy-quick-chip-role {
+    font-size: 12.5px;
+    color: var(--jy-text-muted);
+}

@@ -1,0 +1,27 @@
+/* Styles specific to Views/Account/Register.cshtml */
+
+.jy-auth-form-card {
+    width: 100%;
+    margin: clamp(20px, 3vh, 36px) 0;
+}
+
+.jy-auth-subtitle {
+    margin-bottom: 20px;
+}
+
+.jy-membership-card {
+    background-color: #fffdf8;
+    border: 1px solid var(--jy-border);
+    border-radius: 8px;
+}
+
+.jy-membership-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--jy-primary-dark);
+}
+
+.jy-membership-desc {
+    font-size: 13px;
+    color: var(--jy-text-muted);
+}

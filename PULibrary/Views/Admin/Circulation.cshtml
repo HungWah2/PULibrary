@@ -3,6 +3,10 @@
     ViewData["Title"] = "Circulation desk";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin/circulation.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">DESK OPERATIONS / ISSUE & RETURN</div>
     <div class="jy-title-row">
@@ -50,7 +54,7 @@
                     </select>
                 </div>
 
-                <div class="jy-tip-box" style="font-size: 12px; padding: 10px;">
+                <div class="jy-tip-box jy-circ-tip">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                     <span>Borrower's policy governs loan duration and max active loans automatically.</span>
                 </div>
@@ -73,18 +77,18 @@
                 <div class="d-flex flex-column gap-3">
                     @foreach (var res in Model.FulfilledReservations)
                     {
-                        <div class="p-3" style="background-color: #fffdf8; border: 1px solid var(--jy-border); border-radius: 8px;">
+                        <div class="p-3 jy-hold-pickup-card">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
-                                    <div style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">@res.User?.Name</div>
-                                    <div style="font-size: 12px; color: var(--jy-text-muted);">Reader #@res.UserId · @res.Book?.Title</div>
+                                    <div class="jy-cell-title-dark">@res.User?.Name</div>
+                                    <div class="jy-cell-sub">Reader #@res.UserId · @res.Book?.Title</div>
                                 </div>
                                 <span class="jy-badge jy-badge-available">Copy #@res.FulfilledCopyId</span>
                             </div>
                             <form asp-action="CheckOutReservation" method="post">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="reservationId" value="@res.ReservationId" />
-                                <button type="submit" class="jy-btn-primary w-100 justify-content-center" style="height: 34px; font-size: 13px;">
+                                <button type="submit" class="jy-btn-primary w-100 justify-content-center jy-hold-checkout-btn">
                                     Check out hold to reader →
                                 </button>
                             </form>
@@ -94,7 +98,7 @@
             }
             else
             {
-                <div style="font-size: 13px; color: var(--jy-text-muted); text-align: center; padding: 12px 0;">
+                <div class="jy-hold-empty">
                     No held copies awaiting pickup right now.
                 </div>
             }
@@ -112,13 +116,13 @@
             </div>
 
             <div class="jy-table-container">
-                <table class="jy-table">
+                <table class="jy-table jy-circ-loans-table">
                     <thead>
                         <tr>
-                            <th style="width: 35%;">BOOK & COPY</th>
-                            <th style="width: 25%;">BORROWER</th>
-                            <th style="width: 20%;">DUE AT</th>
-                            <th style="width: 20%;">ACTION</th>
+                            <th>BOOK & COPY</th>
+                            <th>BORROWER</th>
+                            <th>DUE AT</th>
+                            <th>ACTION</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -128,33 +132,33 @@
                             {
                                 <tr>
                                     <td>
-                                        <div style="font-weight: 600; color: var(--jy-primary-green);">@loan.Copy?.Book?.Title</div>
-                                        <div style="font-size: 12px; color: var(--jy-text-muted);">Copy #@loan.CopyId · Loan #@loan.LoanId</div>
+                                        <div class="jy-cell-title">@loan.Copy?.Book?.Title</div>
+                                        <div class="jy-cell-sub">Copy #@loan.CopyId · Loan #@loan.LoanId</div>
                                     </td>
                                     <td>
-                                        <div style="font-weight: 600; color: var(--jy-primary-dark);">@loan.User?.Name</div>
-                                        <div style="font-size: 12px; color: var(--jy-text-muted);">User @loan.UserId</div>
+                                        <div class="jy-cell-title-dark">@loan.User?.Name</div>
+                                        <div class="jy-cell-sub">User @loan.UserId</div>
                                     </td>
                                     <td>
-                                        <div style="font-size: 13px; font-weight: 600; color: @(loan.IsOverdue ? "var(--jy-badge-red-text)" : "var(--jy-primary-dark)");">
+                                        <div class="jy-circ-due @(loan.IsOverdue ? "jy-cell-danger" : "")">
                                             @loan.DueAt.ToString("dd MMM yyyy")
                                         </div>
                                         @if (loan.IsOverdue)
                                         {
-                                            <span class="jy-badge jy-badge-overdue" style="font-size: 10px; padding: 2px 6px;">Overdue</span>
+                                            <span class="jy-badge jy-badge-overdue jy-circ-overdue-pill">Overdue</span>
                                         }
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <form asp-action="ReturnLoan" method="post" style="display:inline;">
+                                            <form asp-action="ReturnLoan" method="post" class="d-inline">
                                                 <input type="hidden" name="loanId" value="@loan.LoanId" />
                                                 <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                                <button type="submit" class="jy-btn-primary p-1 px-2" style="font-size: 12px;">Return</button>
+                                                <button type="submit" class="jy-btn-primary jy-btn-xs">Return</button>
                                             </form>
-                                            <form asp-action="RenewLoan" method="post" style="display:inline;">
+                                            <form asp-action="RenewLoan" method="post" class="d-inline">
                                                 <input type="hidden" name="loanId" value="@loan.LoanId" />
                                                 <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                                <button type="submit" class="jy-btn-secondary p-1 px-2" style="font-size: 12px;">Renew</button>
+                                                <button type="submit" class="jy-btn-secondary jy-btn-xs">Renew</button>
                                             </form>
                                         </div>
                                     </td>

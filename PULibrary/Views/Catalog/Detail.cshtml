@@ -8,6 +8,11 @@
     var categories = Model.AssociateBookCategories.Select(c => c.Category?.CategoryName).Where(n => !string.IsNullOrEmpty(n)).ToList();
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/shared/book-cover.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog/detail.css" asp-append-version="true" />
+}
+
 <div class="jy-page-heading">
     <div class="jy-section-label">COLLECTION / BOOK @Model.BookId</div>
     <div class="jy-title-row">
@@ -18,90 +23,90 @@
 </div>
 
 <!-- Bibliographic record card (matching Figma node 1:2705) -->
-<div class="jy-panel" style="padding: 28px;">
+<div class="jy-panel jy-detail-record-panel">
     <div class="d-flex gap-4 align-items-start flex-wrap flex-lg-nowrap">
         <!-- Big Book Cover Miniature (158px x 218px) -->
-        <div class="jy-book-cover-thumb" style="width: 158px; height: 218px; padding: 16px; border-left-width: 6px;">
-            <div style="font-family: var(--font-heading); font-size: 20px; color: #fffdf8; line-height: 1.25;">
+        <div class="jy-book-cover-thumb jy-detail-cover">
+            <div class="jy-detail-cover-title">
                 @Model.Title
             </div>
             <div class="jy-cover-rule"></div>
-            <div style="font-size: 10px; color: #fffdf8; letter-spacing: 0.05em; text-transform: uppercase;">
+            <div class="jy-detail-cover-author">
                 @(authors.Any() ? string.Join(" · ", authors) : "JingYi Library")
             </div>
         </div>
 
         <!-- Book information -->
-        <div class="d-flex flex-column gap-3" style="flex: 1; min-width: 0;">
-            <h2 style="font-family: var(--font-heading); font-size: 24px; color: var(--jy-primary-dark); margin: 0;">
+        <div class="d-flex flex-column gap-3 jy-detail-info">
+            <h2 class="jy-detail-tagline">
                 A companion for the curious.
             </h2>
 
             <div class="d-flex gap-4 flex-wrap">
                 <div>
                     <div class="jy-inv-label">BOOK ID</div>
-                    <div style="font-size: 14px; font-weight: 500;">@Model.BookId</div>
+                    <div class="jy-detail-meta-val">@Model.BookId</div>
                 </div>
                 <div>
                     <div class="jy-inv-label">ISBN</div>
-                    <div style="font-size: 14px; font-weight: 500;">@(Model.Isbn ?? "N/A")</div>
+                    <div class="jy-detail-meta-val">@(Model.Isbn ?? "N/A")</div>
                 </div>
                 <div>
                     <div class="jy-inv-label">LANGUAGE / EDITION</div>
-                    <div style="font-size: 14px; font-weight: 500;">@Model.Language · Edition @Model.Edition</div>
+                    <div class="jy-detail-meta-val">@Model.Language · Edition @Model.Edition</div>
                 </div>
             </div>
 
             <div>
                 <div class="jy-inv-label">AUTHORS · MULTIPLE LINKED RECORDS</div>
-                <div style="font-size: 14px; color: var(--jy-primary-green); font-weight: 500;">
+                <div class="jy-detail-authors">
                     @(authors.Any() ? string.Join(" · ", authors) : "No authors specified") ↗
                 </div>
             </div>
 
             <div>
                 <div class="jy-inv-label">PUBLISHERS · MULTIPLE LINKED RECORDS</div>
-                <div style="font-size: 14px; color: var(--jy-primary-dark);">
+                <div class="jy-cell-primary">
                     @(publishers.Any() ? string.Join(" · ", publishers) : "No publishers specified") ↗
                 </div>
             </div>
 
             <div>
                 <div class="jy-inv-label">CATEGORIES</div>
-                <div style="font-size: 14px; color: var(--jy-primary-dark);">
+                <div class="jy-cell-primary">
                     @(categories.Any() ? string.Join(" · ", categories) : "General") ↗
                 </div>
             </div>
 
             @if (!string.IsNullOrEmpty(Model.Description))
             {
-                <p style="font-size: 14px; color: var(--jy-text-muted); line-height: 1.5; margin: 0;">
+                <p class="jy-detail-desc">
                     @Model.Description
                 </p>
             }
 
-            <div style="font-size: 12px; color: var(--jy-text-muted);">
+            <div class="jy-cell-sub">
                 Published @(Model.PublishedDate?.ToString("dd MMM yyyy") ?? "2024") · Cover reference: @(Model.CoverImage ?? "/covers/default.jpg")
             </div>
         </div>
 
         <!-- Right Availability Summary Column (matching Figma 1:2732) -->
-        <div style="width: 220px; border-left: 1px solid var(--jy-border); padding-left: 24px;" class="d-flex flex-column gap-3">
+        <div class="d-flex flex-column gap-3 jy-detail-availability">
             <div>
                 <span class="jy-badge @(availableCopies > 0 ? "jy-badge-available" : "jy-badge-waiting")">
                     <span class="jy-badge-dot"></span> @(availableCopies > 0 ? "Available" : "Checked Out")
                 </span>
             </div>
 
-            <div style="font-family: var(--font-heading); font-size: 38px; color: var(--jy-primary-dark); line-height: 1;">
+            <div class="jy-detail-availability-count">
                 @availableCopies of @totalCopies
             </div>
 
-            <div style="font-size: 14px; color: var(--jy-text-muted); line-height: 1.35;">
+            <div class="jy-detail-availability-label">
                 physical copies ready to issue
             </div>
 
-            <div style="font-size: 12px; color: var(--jy-text-muted); line-height: 1.35;">
+            <div class="jy-detail-availability-note">
                 Derived from copy status and current lending records.
             </div>
 
@@ -126,14 +131,14 @@
     </div>
 
     <div class="jy-table-container">
-        <table class="jy-table">
+        <table class="jy-table jy-detail-table">
             <thead>
                 <tr>
-                    <th style="width: 15%;">COPY ID</th>
-                    <th style="width: 25%;">UNIQUE SHELF LOCATION</th>
-                    <th style="width: 15%;">CONDITION</th>
-                    <th style="width: 15%;">COPY STATUS</th>
-                    <th style="width: 30%;">LINKED LOAN / DUE AT</th>
+                    <th>COPY ID</th>
+                    <th>UNIQUE SHELF LOCATION</th>
+                    <th>CONDITION</th>
+                    <th>COPY STATUS</th>
+                    <th>LINKED LOAN / DUE AT</th>
                 </tr>
             </thead>
             <tbody>
@@ -141,14 +146,14 @@
                 {
                     var activeLoan = copy.Loans.FirstOrDefault(l => l.ReturnedAt == null);
                     <tr>
-                        <td style="font-weight: 600; font-size: 14px; color: var(--jy-primary-dark);">
+                        <td class="jy-cell-title-dark">
                             #@copy.CopyId
                         </td>
-                        <td style="font-family: monospace; font-size: 14px; color: var(--jy-primary-dark);">
+                        <td class="jy-detail-shelf">
                             @copy.ShelfLocation
                         </td>
                         <td>
-                            <span class="jy-badge" style="background-color: #f1efea; color: var(--jy-primary-dark);">
+                            <span class="jy-badge jy-detail-cond-badge">
                                 @copy.CopyCondition
                             </span>
                         </td>
@@ -175,16 +180,16 @@
                         <td>
                             @if (activeLoan != null)
                             {
-                                <div style="font-size: 13px; color: var(--jy-primary-dark);">
+                                <div class="jy-detail-due">
                                     Due: @activeLoan.DueAt.ToString("dd MMM yyyy HH:mm")
                                 </div>
-                                <div style="font-size: 11px; color: var(--jy-text-muted);">
+                                <div class="jy-cell-sub-sm">
                                     Loan #@activeLoan.LoanId · Renewals: @activeLoan.RenewalCount
                                 </div>
                             }
                             else
                             {
-                                <span style="font-size: 13px; color: var(--jy-primary-green);">In stack / Ready for loan</span>
+                                <span class="jy-detail-ready">In stack / Ready for loan</span>
                             }
                         </td>
                     </tr>

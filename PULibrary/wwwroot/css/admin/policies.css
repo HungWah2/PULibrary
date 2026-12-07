@@ -1,0 +1,24 @@
+/* Styles specific to Views/Admin/Policies.cshtml */
+
+.jy-policies-table th:nth-child(1) { width: 20%; }
+.jy-policies-table th:nth-child(2) { width: 15%; }
+.jy-policies-table th:nth-child(3) { width: 15%; }
+.jy-policies-table th:nth-child(4) { width: 15%; }
+.jy-policies-table th:nth-child(5) { width: 15%; }
+.jy-policies-table th:nth-child(6) { width: 20%; }
+
+.jy-policy-role-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--jy-primary-dark);
+}
+
+.jy-policy-input {
+    width: 80px;
+}
+
+.jy-policy-save-btn {
+    height: auto;
+    padding: 4px 12px;
+    font-size: 12px;
+}
