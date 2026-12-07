@@ -141,13 +141,12 @@
                                         Edit ✎
                                     </button>
                                     <span class="jy-divider-pipe">|</span>
-                                    <form asp-action="DeleteBook" method="post" class="d-inline" onsubmit="return confirm('Delete book &quot;@book.Title&quot;? All associated physical copies and history will be removed.');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="bookId" value="@book.BookId" />
-                                        <button type="submit" class="btn btn-sm btn-link p-0 text-danger jy-action-danger">
-                                            Delete ✕
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
+                                            data-post="@Url.Action("DeleteBook")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { bookId = book.BookId })"
+                                            data-confirm="Delete book &quot;@book.Title&quot;? All associated physical copies and history will be removed.">
+                                        Delete ✕
+                                    </button>
                                 </div>
                             </td>
                         </tr>

@@ -15,7 +15,7 @@ public class CatalogController : Controller
     }
 
     // GET: /Catalog or /Catalog/Index
-    public async Task<IActionResult> Index(string? search, string? category, int page = 1, int pageSize = 9)
+    public async Task<IActionResult> Index(string? search, string? category, int page = 1, int pageSize = 8)
     {
         var query = _context.Books
             .Include(b => b.AssociateBookAuthors).ThenInclude(aba => aba.Author)

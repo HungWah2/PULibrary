@@ -85,13 +85,11 @@
                                 </div>
                                 <span class="jy-badge jy-badge-available">Copy #@res.FulfilledCopyId</span>
                             </div>
-                            <form asp-action="CheckOutReservation" method="post">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="reservationId" value="@res.ReservationId" />
-                                <button type="submit" class="jy-btn-primary w-100 justify-content-center jy-hold-checkout-btn">
-                                    Check out hold to reader →
-                                </button>
-                            </form>
+                            <button type="button" class="jy-btn-primary w-100 justify-content-center jy-hold-checkout-btn"
+                                    data-post="@Url.Action("CheckOutReservation")"
+                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId })">
+                                Check out hold to reader →
+                            </button>
                         </div>
                     }
                 </div>
@@ -150,16 +148,12 @@
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <form asp-action="ReturnLoan" method="post" class="d-inline">
-                                                <input type="hidden" name="loanId" value="@loan.LoanId" />
-                                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                                <button type="submit" class="jy-btn-primary jy-btn-xs">Return</button>
-                                            </form>
-                                            <form asp-action="RenewLoan" method="post" class="d-inline">
-                                                <input type="hidden" name="loanId" value="@loan.LoanId" />
-                                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                                <button type="submit" class="jy-btn-secondary jy-btn-xs">Renew</button>
-                                            </form>
+                                            <button type="button" class="jy-btn-primary jy-btn-xs"
+                                                    data-post="@Url.Action("ReturnLoan")"
+                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Return</button>
+                                            <button type="button" class="jy-btn-secondary jy-btn-xs"
+                                                    data-post="@Url.Action("RenewLoan")"
+                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Renew</button>
                                         </div>
                                     </td>
                                 </tr>

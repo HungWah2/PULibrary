@@ -5,7 +5,7 @@
     int currentPage = ViewBag.CurrentPage ?? 1;
     int totalPages = ViewBag.TotalPages ?? 1;
     int totalCount = ViewBag.TotalCount ?? Model.Count;
-    int pageSize = ViewBag.PageSize ?? 15;
+    int pageSize = ViewBag.PageSize ?? 8;
     string search = ViewBag.Search as string ?? "";
     string selectedStatus = ViewBag.Status as string ?? "";
     string selectedCond = ViewBag.Condition as string ?? "";
@@ -125,13 +125,12 @@
                                 </form>
                             </td>
                             <td class="text-end">
-                                <form asp-action="DeleteCopy" method="post" class="d-inline" onsubmit="return confirm('Remove physical copy #@copy.CopyId from inventory?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="copyId" value="@copy.CopyId" />
-                                    <button type="submit" class="btn btn-sm btn-link p-0 text-danger jy-copy-delete-btn">
-                                        Delete ✕
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-copy-delete-btn"
+                                        data-post="@Url.Action("DeleteCopy")"
+                                        data-fields="@System.Text.Json.JsonSerializer.Serialize(new { copyId = copy.CopyId })"
+                                        data-confirm="Remove physical copy #@copy.CopyId from inventory?">
+                                    Delete ✕
+                                </button>
                             </td>
                         </tr>
                     }

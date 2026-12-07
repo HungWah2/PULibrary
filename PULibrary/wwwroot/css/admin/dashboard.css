@@ -3,8 +3,8 @@
 /* Summary Metrics Grid */
 .jy-metrics-row {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: clamp(10px, 1.2vw, 16px);
 }
 
 .jy-metric-card {
@@ -24,7 +24,7 @@
 
 .jy-metric-value {
     font-family: var(--font-heading);
-    font-size: 34px;
+    font-size: var(--fs-metric);
     font-weight: 400;
     color: var(--jy-primary-dark);
     line-height: 1;
@@ -52,9 +52,10 @@
 .jy-inventory-box {
     background-color: var(--jy-badge-green-bg);
     border-radius: 10px;
-    padding: 18px;
+    padding: clamp(14px, 1.5vw, 18px);
     display: flex;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 16px 24px;
 }
 
 .jy-inv-item {

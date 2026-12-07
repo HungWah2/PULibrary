@@ -100,11 +100,9 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <form asp-action="ReturnLoan" method="post" class="d-inline">
-                                            <input type="hidden" name="loanId" value="@loan.LoanId" />
-                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                            <button type="submit" class="btn btn-link p-0 jy-btn-link">Return →</button>
-                                        </form>
+                                        <button type="button" class="btn btn-link p-0 jy-btn-link"
+                                                data-post="@Url.Action("ReturnLoan")"
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Return →</button>
                                     </td>
                                 </tr>
                             }
@@ -231,12 +229,9 @@
 
                 @if (Model.PendingReservation.SuggestedAvailableCopyId.HasValue)
                 {
-                    <form asp-action="FulfillReservation" method="post">
-                        <input type="hidden" name="reservationId" value="@Model.PendingReservation.ReservationId" />
-                        <input type="hidden" name="copyId" value="@Model.PendingReservation.SuggestedAvailableCopyId.Value" />
-                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                        <button type="submit" class="jy-btn-primary w-100 justify-content-center">Fulfill reservation →</button>
-                    </form>
+                    <button type="button" class="jy-btn-primary w-100 justify-content-center"
+                            data-post="@Url.Action("FulfillReservation")"
+                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = Model.PendingReservation.ReservationId, copyId = Model.PendingReservation.SuggestedAvailableCopyId.Value, returnUrl = Context.Request.Path.Value })">Fulfill reservation →</button>
                 }
             }
             else

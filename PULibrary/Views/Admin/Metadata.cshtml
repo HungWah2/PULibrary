@@ -3,6 +3,18 @@
     var authors = ViewBag.Authors as List<PULibrary.Models.Author> ?? new();
     var publishers = ViewBag.Publishers as List<PULibrary.Models.Publisher> ?? new();
     var categories = ViewBag.Categories as List<PULibrary.Models.Category> ?? new();
+
+    int authorPage = ViewBag.AuthorPage ?? 1;
+    int authorTotalPages = ViewBag.AuthorTotalPages ?? 1;
+    int authorTotalCount = ViewBag.AuthorTotalCount ?? authors.Count;
+
+    int publisherPage = ViewBag.PublisherPage ?? 1;
+    int publisherTotalPages = ViewBag.PublisherTotalPages ?? 1;
+    int publisherTotalCount = ViewBag.PublisherTotalCount ?? publishers.Count;
+
+    int categoryPage = ViewBag.CategoryPage ?? 1;
+    int categoryTotalPages = ViewBag.CategoryTotalPages ?? 1;
+    int categoryTotalCount = ViewBag.CategoryTotalCount ?? categories.Count;
 }
 
 @section Styles {
@@ -40,7 +52,7 @@
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
                     <div class="jy-panel-heading-title">Authors</div>
-                    <div class="jy-panel-heading-desc">@authors.Count authors registered</div>
+                    <div class="jy-panel-heading-desc">@authorTotalCount authors registered</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addAuthorModal">
                     + Add
@@ -71,19 +83,36 @@
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditAuthorModal(@a.AuthorId, @System.Text.Json.JsonSerializer.Serialize(a.AuthorName))">
                                         Edit
                                     </button>
-                                    <form asp-action="DeleteAuthor" method="post" class="d-inline" onsubmit="return confirm('Delete author &quot;@a.AuthorName&quot;?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="authorId" value="@a.AuthorId" />
-                                        <button type="submit" class="btn btn-sm btn-link p-0 text-danger jy-action-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
+                                            data-post="@Url.Action("DeleteAuthor")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { authorId = a.AuthorId })"
+                                            data-confirm="Delete author &quot;@a.AuthorName&quot;?">Delete</button>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+            @if (authorTotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
+                    <span class="jy-text-muted-xs">Page @authorPage of @authorTotalPages</span>
+                    <div class="d-flex gap-1 align-items-center">
+                        @if (authorPage > 1)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@(authorPage - 1)" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@categoryPage" class="jy-btn-secondary jy-metadata-page-btn">←</a>
+                        }
+                        @for (int i = 1; i <= authorTotalPages; i++)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@i" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@categoryPage" class="@(i == authorPage ? "jy-btn-primary" : "jy-btn-secondary") jy-metadata-page-btn">@i</a>
+                        }
+                        @if (authorPage < authorTotalPages)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@(authorPage + 1)" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@categoryPage" class="jy-btn-secondary jy-metadata-page-btn">→</a>
+                        }
+                    </div>
+                </div>
+            }
         </div>
     </div>
 
@@ -93,7 +122,7 @@
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
                     <div class="jy-panel-heading-title">Publishers</div>
-                    <div class="jy-panel-heading-desc">@publishers.Count publishers registered</div>
+                    <div class="jy-panel-heading-desc">@publisherTotalCount publishers registered</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addPublisherModal">
                     + Add
@@ -124,19 +153,36 @@
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditPublisherModal(@p.PublisherId, @System.Text.Json.JsonSerializer.Serialize(p.PublisherName))">
                                         Edit
                                     </button>
-                                    <form asp-action="DeletePublisher" method="post" class="d-inline" onsubmit="return confirm('Delete publisher &quot;@p.PublisherName&quot;?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="publisherId" value="@p.PublisherId" />
-                                        <button type="submit" class="btn btn-sm btn-link p-0 text-danger jy-action-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
+                                            data-post="@Url.Action("DeletePublisher")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { publisherId = p.PublisherId })"
+                                            data-confirm="Delete publisher &quot;@p.PublisherName&quot;?">Delete</button>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+            @if (publisherTotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
+                    <span class="jy-text-muted-xs">Page @publisherPage of @publisherTotalPages</span>
+                    <div class="d-flex gap-1 align-items-center">
+                        @if (publisherPage > 1)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@(publisherPage - 1)" asp-route-categoryPage="@categoryPage" class="jy-btn-secondary jy-metadata-page-btn">←</a>
+                        }
+                        @for (int i = 1; i <= publisherTotalPages; i++)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@i" asp-route-categoryPage="@categoryPage" class="@(i == publisherPage ? "jy-btn-primary" : "jy-btn-secondary") jy-metadata-page-btn">@i</a>
+                        }
+                        @if (publisherPage < publisherTotalPages)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@(publisherPage + 1)" asp-route-categoryPage="@categoryPage" class="jy-btn-secondary jy-metadata-page-btn">→</a>
+                        }
+                    </div>
+                </div>
+            }
         </div>
     </div>
 
@@ -146,7 +192,7 @@
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
                     <div class="jy-panel-heading-title">Categories</div>
-                    <div class="jy-panel-heading-desc">@categories.Count subject categories</div>
+                    <div class="jy-panel-heading-desc">@categoryTotalCount subject categories</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
                     + Add
@@ -177,19 +223,36 @@
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditCategoryModal(@c.CategoryId, @System.Text.Json.JsonSerializer.Serialize(c.CategoryName))">
                                         Edit
                                     </button>
-                                    <form asp-action="DeleteCategory" method="post" class="d-inline" onsubmit="return confirm('Delete category &quot;@c.CategoryName&quot;?');">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="categoryId" value="@c.CategoryId" />
-                                        <button type="submit" class="btn btn-sm btn-link p-0 text-danger jy-action-danger">
-                                            Delete
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
+                                            data-post="@Url.Action("DeleteCategory")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { categoryId = c.CategoryId })"
+                                            data-confirm="Delete category &quot;@c.CategoryName&quot;?">Delete</button>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+            @if (categoryTotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
+                    <span class="jy-text-muted-xs">Page @categoryPage of @categoryTotalPages</span>
+                    <div class="d-flex gap-1 align-items-center">
+                        @if (categoryPage > 1)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@(categoryPage - 1)" class="jy-btn-secondary jy-metadata-page-btn">←</a>
+                        }
+                        @for (int i = 1; i <= categoryTotalPages; i++)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@i" class="@(i == categoryPage ? "jy-btn-primary" : "jy-btn-secondary") jy-metadata-page-btn">@i</a>
+                        }
+                        @if (categoryPage < categoryTotalPages)
+                        {
+                            <a asp-action="Metadata" asp-route-authorPage="@authorPage" asp-route-publisherPage="@publisherPage" asp-route-categoryPage="@(categoryPage + 1)" class="jy-btn-secondary jy-metadata-page-btn">→</a>
+                        }
+                    </div>
+                </div>
+            }
         </div>
     </div>
 </div>

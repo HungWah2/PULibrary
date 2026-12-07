@@ -64,7 +64,7 @@
 
 .jy-editorial-title {
     font-family: var(--font-heading);
-    font-size: 46px;
+    font-size: var(--fs-editorial);
     line-height: 1.18;
     color: #fffdf8;
     margin: 20px 0;
@@ -78,7 +78,7 @@
 }
 
 .jy-auth-lead {
-    font-size: 17px;
+    font-size: clamp(14.5px, 1.1vw + 9px, 17px);
     color: #d4dcc9;
     max-width: 480px;
     line-height: 1.5;
@@ -147,13 +147,13 @@
 
 .jy-auth-heading {
     font-family: var(--font-heading);
-    font-size: 38px;
+    font-size: var(--fs-auth-heading);
     color: var(--jy-primary-dark);
     margin-bottom: 8px;
 }
 
 .jy-auth-subtitle {
-    font-size: 16px;
+    font-size: clamp(14px, 0.9vw + 9px, 16px);
     color: var(--jy-text-muted);
     margin-bottom: 24px;
 }

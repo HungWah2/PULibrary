@@ -86,12 +86,9 @@
                                     var eligibleCopies = availableCopies.Where(c => c.BookId == res.BookId).ToList();
                                     if (eligibleCopies.Any())
                                     {
-                                        <form asp-action="FulfillReservation" method="post">
-                                            <input type="hidden" name="reservationId" value="@res.ReservationId" />
-                                            <input type="hidden" name="copyId" value="@eligibleCopies.First().CopyId" />
-                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                                            <button type="submit" class="jy-btn-primary jy-btn-xs">Fulfill (#@eligibleCopies.First().CopyId)</button>
-                                        </form>
+                                        <button type="button" class="jy-btn-primary jy-btn-xs"
+                                                data-post="@Url.Action("FulfillReservation")"
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId, copyId = eligibleCopies.First().CopyId, returnUrl = Context.Request.Path.Value })">Fulfill (#@eligibleCopies.First().CopyId)</button>
                                     }
                                     else
                                     {

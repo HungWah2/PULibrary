@@ -182,10 +182,7 @@
                     <span class="jy-session-time">@DateTime.Now.ToString("dddd, dd MMMM yyyy · HH:mm")</span>
                     <span class="jy-session-divider"></span>
                     <span class="jy-session-badge">@initials · @userRole</span>
-                    <form asp-controller="Account" asp-action="SignOut" method="post" class="d-inline ms-2">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="jy-btn-secondary jy-logout-btn">Log out</button>
-                    </form>
+                    <button type="button" class="jy-btn-secondary jy-logout-btn ms-2" data-post="@Url.Action("SignOut", "Account")">Log out</button>
                 </div>
             </header>
 
@@ -212,9 +209,10 @@
         </main>
     </div>
 
+    <div id="jy-csrf-token" class="d-none">@Html.AntiForgeryToken()</div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

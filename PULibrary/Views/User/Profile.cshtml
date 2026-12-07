@@ -185,10 +185,9 @@
                             <td>
                                 @if (loan.RenewalCount < (Model.Role?.Policy?.MaxRenewals ?? 1))
                                 {
-                                    <form asp-action="Renew" method="post" class="d-inline">
-                                        <input type="hidden" name="loanId" value="@loan.LoanId" />
-                                        <button type="submit" class="jy-btn-secondary jy-btn-xs">Renew loan →</button>
-                                    </form>
+                                    <button type="button" class="jy-btn-secondary jy-btn-xs"
+                                            data-post="@Url.Action("Renew")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId })">Renew loan →</button>
                                 }
                                 else
                                 {
@@ -274,11 +273,10 @@
                             <td>
                                 @if (res.Status == "PENDING" || res.Status == "READY")
                                 {
-                                    <form asp-action="CancelReservation" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="reservationId" value="@res.ReservationId" />
-                                        <button type="submit" class="jy-btn-link text-danger jy-profile-cancel-btn">Cancel</button>
-                                    </form>
+                                    <button type="button" class="jy-btn-link text-danger jy-profile-cancel-btn"
+                                            data-post="@Url.Action("CancelReservation")"
+                                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId })"
+                                            data-confirm="Cancel reservation #@res.ReservationId?">Cancel</button>
                                 }
                                 else
                                 {

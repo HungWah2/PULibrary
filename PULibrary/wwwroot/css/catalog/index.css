@@ -37,10 +37,11 @@
 
 .jy-catalog-card-title {
     font-family: var(--font-heading);
-    font-size: 18px;
+    font-size: clamp(15.5px, 1vw + 10px, 18.5px);
     color: var(--jy-primary-green);
     margin-bottom: 4px;
     line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .jy-catalog-card-authors {

@@ -32,7 +32,7 @@
 
 .jy-detail-tagline {
     font-family: var(--font-heading);
-    font-size: 24px;
+    font-size: clamp(18px, 1.5vw + 10px, 24px);
     color: var(--jy-primary-dark);
     margin: 0;
 }
@@ -63,9 +63,19 @@
 
 .jy-detail-availability-count {
     font-family: var(--font-heading);
-    font-size: 38px;
+    font-size: clamp(26px, 2.4vw + 10px, 38px);
     color: var(--jy-primary-dark);
     line-height: 1;
+}
+
+@media (max-width: 991px) {
+    .jy-detail-availability {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--jy-border);
+        padding-left: 0;
+        padding-top: 18px;
+    }
 }
 
 .jy-detail-availability-label {

@@ -111,12 +111,11 @@
             </div>
 
             <!-- Reserve Action -->
-            <form asp-action="Reserve" method="post">
-                <input type="hidden" name="bookId" value="@Model.BookId" />
-                <button type="submit" class="jy-btn-primary w-100 justify-content-center">
-                    Reserve book
-                </button>
-            </form>
+            <button type="button" class="jy-btn-primary w-100 justify-content-center"
+                    data-post="@Url.Action("Reserve")"
+                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { bookId = Model.BookId })">
+                Reserve book
+            </button>
         </div>
     </div>
 </div>

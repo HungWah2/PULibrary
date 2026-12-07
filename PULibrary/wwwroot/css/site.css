@@ -19,6 +19,18 @@
     --jy-avatar-bg: #d4dcc9;
     --font-heading: 'Lora', Georgia, serif;
     --font-ui: 'Source Sans 3', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Fluid typography scale (min, viewport-scaled, max) */
+    --fs-xs: clamp(10.5px, 0.35vw + 9.5px, 12px);
+    --fs-sm: clamp(12px, 0.45vw + 10.5px, 13.5px);
+    --fs-body: clamp(13px, 0.5vw + 11.5px, 15px);
+    --fs-md: clamp(13.5px, 0.6vw + 11.5px, 15.5px);
+    --fs-lg: clamp(15px, 0.9vw + 11.5px, 18.5px);
+    --fs-page-title: clamp(22px, 2vw + 10px, 34px);
+    --fs-metric: clamp(24px, 2.2vw + 10px, 36px);
+    --fs-editorial: clamp(28px, 3vw + 10px, 46px);
+    --fs-auth-heading: clamp(26px, 2.2vw + 10px, 38px);
+    --fs-brand-title: clamp(20px, 1.2vw + 12px, 25px);
 }
 
 * {
@@ -31,7 +43,7 @@ body.jy-app-body {
     background-color: var(--jy-canvas-bg);
     color: var(--jy-primary-dark);
     font-family: var(--font-ui);
-    font-size: 14px;
+    font-size: var(--fs-body);
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
 }
@@ -45,14 +57,14 @@ body.jy-app-body {
 
 /* Sidebar */
 .jy-sidebar {
-    width: 224px;
-    min-width: 224px;
+    width: clamp(192px, 16vw, 224px);
+    min-width: clamp(192px, 16vw, 224px);
     background-color: var(--jy-sidebar-bg);
     border-right: 1px solid var(--jy-border);
     display: flex;
     flex-direction: column;
-    padding: 28px 20px 24px 20px;
-    gap: 28px;
+    padding: clamp(18px, 2vw, 28px) clamp(14px, 1.5vw, 20px) clamp(16px, 2vw, 24px);
+    gap: clamp(18px, 2vw, 28px);
     position: sticky;
     top: 0;
     height: 100vh;
@@ -81,7 +93,7 @@ body.jy-app-body {
 
 .jy-brand-title {
     font-family: var(--font-heading);
-    font-size: 25px;
+    font-size: var(--fs-brand-title);
     font-weight: 500;
     color: var(--jy-primary-dark);
     line-height: 1.25;
@@ -213,13 +225,15 @@ body.jy-app-body {
 
 /* Utility Bar */
 .jy-utility-bar {
-    height: 72px;
+    min-height: clamp(56px, 5vw, 72px);
     background-color: var(--jy-card-bg);
     border-bottom: 1px solid var(--jy-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 40px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px clamp(16px, 3vw, 40px);
     position: -webkit-sticky !important;
     position: sticky !important;
     top: 0 !important;
@@ -232,25 +246,26 @@ body.jy-app-body {
     align-items: center;
     gap: 8px;
     color: var(--jy-text-muted);
-    font-size: 16px;
+    font-size: var(--fs-md);
 }
 
 .jy-breadcrumb-current {
     color: var(--jy-primary-dark);
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--fs-md);
 }
 
 .jy-session-details {
     display: flex;
     align-items: center;
-    gap: 18px;
-    font-size: 14.5px;
+    flex-wrap: wrap;
+    gap: clamp(8px, 1.2vw, 18px);
+    font-size: var(--fs-sm);
 }
 
 .jy-session-time {
     color: #525c4e;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 500;
 }
 
@@ -262,7 +277,7 @@ body.jy-app-body {
 
 .jy-session-badge {
     color: var(--jy-primary-green);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 
@@ -291,10 +306,10 @@ body.jy-app-body {
 
 /* Page Body */
 .jy-page-body {
-    padding: 30px 40px 40px 40px;
+    padding: clamp(18px, 2.2vw, 30px) clamp(16px, 3vw, 40px) clamp(24px, 3vw, 40px);
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: clamp(16px, 2vw, 24px);
 }
 
 /* Headings */
@@ -305,7 +320,7 @@ body.jy-app-body {
 }
 
 .jy-section-label {
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--jy-text-muted);
     letter-spacing: 0.05em;
@@ -316,20 +331,22 @@ body.jy-app-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 12px 24px;
 }
 
 .jy-page-title {
     font-family: var(--font-heading);
-    font-size: 32px;
+    font-size: var(--fs-page-title);
     font-weight: 400;
     color: var(--jy-primary-dark);
     margin: 0;
     line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .jy-page-subtitle {
-    font-size: 15px;
+    font-size: var(--fs-md);
     color: var(--jy-text-muted);
     margin-top: 4px;
 }
@@ -403,27 +420,28 @@ body.jy-app-body {
     background-color: var(--jy-card-bg);
     border: 1px solid var(--jy-border);
     border-radius: 10px;
-    padding: 22px;
+    padding: clamp(14px, 1.8vw, 22px);
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: clamp(12px, 1.4vw, 18px);
 }
 
 .jy-panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
 }
 
 .jy-panel-heading-title {
-    font-size: 18px;
+    font-size: var(--fs-lg);
     font-weight: 600;
     color: var(--jy-primary-dark);
 }
 
 .jy-panel-heading-desc {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--jy-text-muted);
 }
 
@@ -764,4 +782,34 @@ body.jy-app-body {
     padding: 0 20px;
     font-size: 14px;
     font-weight: 600;
+}
+
+
+/* Responsive shell adjustments for dynamic resizing */
+@media (max-width: 900px) {
+    .jy-app-container {
+        flex-direction: column;
+    }
+
+    .jy-sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--jy-border);
+    }
+
+    .jy-nav-spacer {
+        display: none;
+    }
+
+    .jy-session-time,
+    .jy-session-divider {
+        display: none;
+    }
+
+    .jy-alert {
+        margin: 14px 16px 0 16px;
+    }
 }

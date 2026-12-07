@@ -70,7 +70,7 @@ public class BookCatalogViewModel
     // Pagination
     public int CurrentPage { get; set; } = 1;
     public int TotalPages { get; set; } = 1;
-    public int PageSize { get; set; } = 10;
+    public int PageSize { get; set; } = 8;
 }
 
 public class BookCatalogItemViewModel
