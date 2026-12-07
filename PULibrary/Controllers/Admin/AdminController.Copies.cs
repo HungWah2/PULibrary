@@ -92,6 +92,7 @@ public partial class AdminController : Controller
     {
         var copy = await _context.BookCopies
             .Include(c => c.Loans)
+            .Include(c => c.FulfilledReservations)
             .FirstOrDefaultAsync(c => c.CopyId == copyId);
 
         if (copy == null)
@@ -104,6 +105,18 @@ public partial class AdminController : Controller
         {
             TempData["ErrorMessage"] = $"Cannot delete physical copy #{copyId} because it is currently borrowed.";
             return RedirectToAction(nameof(Copies));
+        }
+
+        if (copy.Status == "Reserved" || copy.FulfilledReservations.Any(r => r.Status == "READY"))
+        {
+            TempData["ErrorMessage"] = $"Cannot delete physical copy #{copyId} because it is currently reserved for a reader.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        // Detach historical reservations referencing this copy (fk_res_copy) before deleting
+        foreach (var res in copy.FulfilledReservations)
+        {
+            res.FulfilledCopyId = null;
         }
 
         _context.Loans.RemoveRange(copy.Loans);

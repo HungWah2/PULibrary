@@ -245,9 +245,9 @@ public partial class AdminController : Controller
             return RedirectToAction(nameof(Books));
         }
 
-        if (book.Copies.Any(c => c.Status == "Borrowed" || c.Loans.Any(l => l.ReturnedAt == null)))
+        if (book.Copies.Any(c => c.Status == "Borrowed" || c.Status == "Reserved" || c.Loans.Any(l => l.ReturnedAt == null)))
         {
-            TempData["ErrorMessage"] = $"Cannot delete book '{book.Title}' because copies are currently borrowed or on active loan.";
+            TempData["ErrorMessage"] = $"Cannot delete book '{book.Title}' because copies are currently borrowed or reserved.";
             return RedirectToAction(nameof(Books));
         }
 
