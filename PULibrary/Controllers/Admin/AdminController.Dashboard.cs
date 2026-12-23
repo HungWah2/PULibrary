@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -38,13 +38,15 @@ public partial class AdminController : Controller
         var pendingRes = await _context.Reservations
             .Include(r => r.User)
             .Include(r => r.Book)
-            .FirstOrDefaultAsync(r => r.Status == "PENDING");
+            .Where(r => r.Status == "PENDING")
+            .OrderBy(r => r.ReservedAt)
+            .FirstOrDefaultAsync();
 
         int? suggestedCopyId = null;
         if (pendingRes != null)
         {
             var avCopy = await _context.BookCopies
-                .FirstOrDefaultAsync(c => c.BookId == pendingRes.BookId && c.Status == "Available");
+                .FirstOrDefaultAsync(c => c.BookId == pendingRes.BookId && c.Status == "Available" && c.CopyCondition != "Damaged");
             suggestedCopyId = avCopy?.CopyId;
         }
 
@@ -52,14 +54,16 @@ public partial class AdminController : Controller
             .Include(r => r.User)
             .Include(r => r.Book)
             .Include(r => r.FulfilledCopy)
-            .FirstOrDefaultAsync(r => r.Status == "FULFILLED");
+            .Where(r => r.Status == "READY" || r.Status == "FULFILLED")
+            .OrderByDescending(r => r.ReservedAt)
+            .FirstOrDefaultAsync();
 
         var copyInRepair = await _context.BookCopies
             .Include(c => c.Book)
             .FirstOrDefaultAsync(c => c.CopyCondition == "Damaged");
 
         var totalCopies = await _context.BookCopies.CountAsync();
-        var availableCopies = await _context.BookCopies.CountAsync(c => c.Status == "Available");
+        var availableCopies = await _context.BookCopies.CountAsync(c => c.Status == "Available" && c.CopyCondition != "Damaged");
         var awaitingFulfillment = await _context.Reservations.CountAsync(r => r.Status == "PENDING");
         var copiesInRepairCount = await _context.BookCopies.CountAsync(c => c.CopyCondition == "Damaged");
         var totalBooks = await _context.Books.CountAsync();

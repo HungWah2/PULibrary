@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -10,6 +10,8 @@ public partial class AdminController : Controller
     // GET: /Admin/Copies
     public async Task<IActionResult> Copies(string? status, string? condition, string? search, int page = 1, int pageSize = 8)
     {
+        pageSize = NormalizePageSize(pageSize);
+
         var query = _context.BookCopies
             .Include(c => c.Book)
             .AsQueryable();
@@ -35,8 +37,8 @@ public partial class AdminController : Controller
         query = query.OrderBy(c => c.BookId).ThenBy(c => c.CopyId);
 
         int totalCount = await query.CountAsync();
-        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
-        page = Math.Max(1, Math.Min(page, totalPages > 0 ? totalPages : 1));
+        int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        page = Math.Max(1, Math.Min(page, totalPages));
 
         var copies = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
@@ -55,8 +57,15 @@ public partial class AdminController : Controller
     // POST: /Admin/AddCopy
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddCopy(int bookId, string shelfLocation, string copyCondition)
+    public async Task<IActionResult> AddCopy(int bookId, string? shelfLocation, string? copyCondition)
     {
+        bool bookExists = await _context.Books.AnyAsync(b => b.BookId == bookId);
+        if (!bookExists)
+        {
+            TempData["ErrorMessage"] = $"Book #{bookId} was not found.";
+            return RedirectToAction(nameof(Copies));
+        }
+
         if (string.IsNullOrWhiteSpace(shelfLocation))
         {
             TempData["ErrorMessage"] = "Shelf location cannot be empty.";
@@ -64,6 +73,12 @@ public partial class AdminController : Controller
         }
 
         string cleanShelf = shelfLocation.Trim();
+        if (cleanShelf.Length > 255)
+        {
+            TempData["ErrorMessage"] = "Shelf location cannot exceed 255 characters.";
+            return RedirectToAction(nameof(Copies));
+        }
+
         bool shelfExists = await _context.BookCopies.AnyAsync(c => c.ShelfLocation.ToLower() == cleanShelf.ToLower());
         if (shelfExists)
         {
@@ -71,11 +86,18 @@ public partial class AdminController : Controller
             return RedirectToAction(nameof(Copies));
         }
 
+        string cleanCondition = string.IsNullOrWhiteSpace(copyCondition) ? "Good" : copyCondition.Trim();
+        if (!ValidCopyConditions.Contains(cleanCondition))
+        {
+            TempData["ErrorMessage"] = "Invalid copy condition selected.";
+            return RedirectToAction(nameof(Copies));
+        }
+
         var copy = new BookCopy
         {
             BookId = bookId,
             ShelfLocation = cleanShelf,
-            CopyCondition = string.IsNullOrWhiteSpace(copyCondition) ? "Good" : copyCondition,
+            CopyCondition = cleanCondition,
             Status = "Available"
         };
 
@@ -130,16 +152,66 @@ public partial class AdminController : Controller
     // POST: /Admin/UpdateCopyCondition
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateCopyCondition(int copyId, string condition, string status)
+    public async Task<IActionResult> UpdateCopyCondition(int copyId, string? condition, string? status)
     {
-        var copy = await _context.BookCopies.FindAsync(copyId);
-        if (copy != null)
+        var copy = await _context.BookCopies
+            .Include(c => c.Loans)
+            .Include(c => c.FulfilledReservations)
+            .FirstOrDefaultAsync(c => c.CopyId == copyId);
+
+        if (copy == null)
         {
-            copy.CopyCondition = condition;
-            copy.Status = status;
-            await _context.SaveChangesAsync();
-            TempData["SuccessMessage"] = $"Copy #{copyId} updated!";
+            TempData["ErrorMessage"] = $"Copy #{copyId} not found.";
+            return RedirectToAction(nameof(Copies));
         }
+
+        string cleanCondition = (condition ?? "").Trim();
+        string cleanStatus = (status ?? "").Trim();
+
+        if (!ValidCopyConditions.Contains(cleanCondition))
+        {
+            TempData["ErrorMessage"] = "Invalid copy condition.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        if (!ValidCopyStatuses.Contains(cleanStatus))
+        {
+            TempData["ErrorMessage"] = "Invalid copy status.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        bool hasActiveLoan = copy.Loans.Any(l => l.ReturnedAt == null);
+        bool hasActiveHold = copy.FulfilledReservations.Any(r => r.Status == "READY")
+                             || (copy.Status == "Reserved" && copy.FulfilledReservations.Any(r => r.Status == "FULFILLED"));
+
+        if (hasActiveLoan && cleanStatus != "Borrowed")
+        {
+            TempData["ErrorMessage"] = $"Cannot change copy #{copyId} from Borrowed while an active loan exists.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        if (!hasActiveLoan && cleanStatus == "Borrowed")
+        {
+            TempData["ErrorMessage"] = $"Cannot mark copy #{copyId} as Borrowed without an active loan record. Use the Circulation desk instead.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        if (hasActiveHold && cleanStatus != "Reserved")
+        {
+            TempData["ErrorMessage"] = $"Cannot change copy #{copyId} from Reserved while an active hold exists.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        if (!hasActiveHold && cleanStatus == "Reserved")
+        {
+            TempData["ErrorMessage"] = $"Cannot mark copy #{copyId} as Reserved without an active reservation hold.";
+            return RedirectToAction(nameof(Copies));
+        }
+
+        copy.CopyCondition = cleanCondition;
+        copy.Status = cleanStatus;
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = $"Copy #{copyId} updated!";
         return RedirectToAction(nameof(Copies));
     }
 }

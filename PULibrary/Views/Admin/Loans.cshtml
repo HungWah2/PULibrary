@@ -19,7 +19,7 @@
 
 <!-- Filter Tabs -->
 <div class="d-flex gap-2">
-    <a asp-action="Loans" asp-route-filter="all" class="@(currentFilter == "all" ? "jy-btn-primary" : "jy-btn-secondary")">All loans (@Model.Count)</a>
+    <a asp-action="Loans" asp-route-filter="all" class="@(currentFilter == "all" ? "jy-btn-primary" : "jy-btn-secondary")">All loans (@(ViewBag.AllLoansCount ?? Model.Count))</a>
     <a asp-action="Loans" asp-route-filter="active" class="@(currentFilter == "active" ? "jy-btn-primary" : "jy-btn-secondary")">Active only</a>
     <a asp-action="Loans" asp-route-filter="overdue" class="@(currentFilter == "overdue" ? "jy-btn-primary" : "jy-btn-secondary")">Overdue only</a>
     <a asp-action="Loans" asp-route-filter="returned" class="@(currentFilter == "returned" ? "jy-btn-primary" : "jy-btn-secondary")">Returned</a>

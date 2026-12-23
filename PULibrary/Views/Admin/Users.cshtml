@@ -99,6 +99,7 @@
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <form asp-action="UpdateUser" method="post">
+                                            @Html.AntiForgeryToken()
                                             <input type="hidden" name="userId" value="@user.UserId" />
                                             <div class="modal-body d-flex flex-column gap-3 jy-user-modal-body">
                                                 <div>

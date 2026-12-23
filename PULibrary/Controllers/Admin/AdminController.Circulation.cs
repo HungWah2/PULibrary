@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -10,6 +10,8 @@ public partial class AdminController : Controller
     // GET: /Admin/Loans
     public async Task<IActionResult> Loans(string? filter, int page = 1, int pageSize = 8)
     {
+        pageSize = NormalizePageSize(pageSize);
+
         var query = _context.Loans
             .Include(l => l.User)
             .Include(l => l.Copy).ThenInclude(c => c!.Book)
@@ -33,8 +35,8 @@ public partial class AdminController : Controller
         query = query.OrderByDescending(l => l.BorrowedAt);
 
         int totalCount = await query.CountAsync();
-        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
-        page = Math.Max(1, Math.Min(page, totalPages > 0 ? totalPages : 1));
+        int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        page = Math.Max(1, Math.Min(page, totalPages));
 
         var loans = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
@@ -42,6 +44,7 @@ public partial class AdminController : Controller
         ViewBag.CurrentPage = page;
         ViewBag.TotalPages = totalPages;
         ViewBag.TotalCount = totalCount;
+        ViewBag.AllLoansCount = await _context.Loans.CountAsync();
         ViewBag.PageSize = pageSize;
 
         return View(loans);
@@ -58,7 +61,7 @@ public partial class AdminController : Controller
 
         var availableCopies = await _context.BookCopies
             .Include(c => c.Book)
-            .Where(c => c.Status == "Available")
+            .Where(c => c.Status == "Available" && c.CopyCondition != "Damaged")
             .OrderBy(c => c.Book!.Title)
             .ToListAsync();
 
@@ -96,27 +99,56 @@ public partial class AdminController : Controller
     {
         var res = await _context.Reservations
             .Include(r => r.User).ThenInclude(u => u!.Role).ThenInclude(ro => ro!.Policy)
+            .Include(r => r.User).ThenInclude(u => u!.Loans)
             .Include(r => r.FulfilledCopy)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationId);
 
         if (res == null || res.FulfilledCopy == null || res.User == null
-            || (res.Status != "READY" && !(res.Status == "FULFILLED" && res.FulfilledCopy.Status == "Reserved")))
+            || res.FulfilledCopy.Status != "Reserved"
+            || (res.Status != "READY" && res.Status != "FULFILLED"))
         {
             TempData["ErrorMessage"] = "Held reservation not found or already checked out.";
             return RedirectToAction(nameof(Circulation));
         }
 
+        if (res.User.Status != "Active")
+        {
+            TempData["ErrorMessage"] = "Cannot check out hold because the reader account is suspended.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
+        if (res.FulfilledCopy.CopyCondition == "Damaged")
+        {
+            TempData["ErrorMessage"] = "Cannot check out a damaged copy while it is in repair.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
         var policy = res.User.Role?.Policy;
-        int loanDays = policy?.LoanDays ?? 14;
+        var activeLoansCount = res.User.Loans.Count(l => l.ReturnedAt == null);
+        if (policy != null && activeLoansCount >= policy.MaxLoans)
+        {
+            TempData["ErrorMessage"] = $"Reader has reached their maximum borrowing limit of {policy.MaxLoans} books.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
+        bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == res.FulfilledCopy.CopyId && l.ReturnedAt == null);
+        if (copyHasActiveLoan)
+        {
+            TempData["ErrorMessage"] = "This copy already has an active loan record.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
+        int loanDays = (policy != null && policy.LoanDays > 0) ? policy.LoanDays : 14;
+        var now = DateTime.Now;
 
         var loan = new Loan
         {
             UserId = res.UserId,
             CopyId = res.FulfilledCopyId!.Value,
-            BorrowedAt = DateTime.Now,
-            DueAt = DateTime.Now.AddDays(loanDays),
+            BorrowedAt = now,
+            DueAt = now.AddDays(loanDays),
             RenewalCount = 0,
-            ProcessedBy = HttpContext.Session.GetInt32("UserId") ?? 1001
+            ProcessedBy = await ResolveSessionStaffUserIdAsync()
         };
 
         // res_status_enum allows: PENDING, READY, FULFILLED, CANCELLED, REJECTED
@@ -132,6 +164,7 @@ public partial class AdminController : Controller
 
     // POST: /Admin/IssueBook
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> IssueBook(int userId, int copyId)
     {
         var user = await _context.Users
@@ -160,15 +193,29 @@ public partial class AdminController : Controller
             return RedirectToAction(nameof(Circulation));
         }
 
-        int loanDays = policy?.LoanDays ?? 14;
+        if (copy.CopyCondition == "Damaged")
+        {
+            TempData["ErrorMessage"] = "Cannot issue a damaged copy while it is in repair.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
+        bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == copyId && l.ReturnedAt == null);
+        if (copyHasActiveLoan)
+        {
+            TempData["ErrorMessage"] = "Selected copy already has an active loan record.";
+            return RedirectToAction(nameof(Circulation));
+        }
+
+        int loanDays = (policy != null && policy.LoanDays > 0) ? policy.LoanDays : 14;
+        var now = DateTime.Now;
         var loan = new Loan
         {
             UserId = userId,
             CopyId = copyId,
             RenewalCount = 0,
-            BorrowedAt = DateTime.Now,
-            DueAt = DateTime.Now.AddDays(loanDays),
-            ProcessedBy = 1001 // Staff Jamie Lee
+            BorrowedAt = now,
+            DueAt = now.AddDays(loanDays),
+            ProcessedBy = await ResolveSessionStaffUserIdAsync()
         };
 
         copy.Status = "Borrowed";
@@ -181,6 +228,7 @@ public partial class AdminController : Controller
 
     // POST: /Admin/ReturnLoan
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReturnLoan(int loanId, string? returnUrl)
     {
         var loan = await _context.Loans
@@ -190,10 +238,17 @@ public partial class AdminController : Controller
         if (loan == null)
         {
             TempData["ErrorMessage"] = "Loan not found.";
-            return RedirectToAction(nameof(Dashboard));
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
-        loan.ReturnedAt = DateTime.Now;
+        if (loan.ReturnedAt != null)
+        {
+            TempData["ErrorMessage"] = $"Loan #{loanId} has already been returned.";
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
+        }
+
+        var now = DateTime.Now;
+        loan.ReturnedAt = now >= loan.BorrowedAt ? now : loan.BorrowedAt.AddSeconds(1);
         if (loan.Copy != null)
         {
             loan.Copy.Status = "Available";
@@ -202,15 +257,12 @@ public partial class AdminController : Controller
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = $"Loan {loanId} successfully marked as returned!";
 
-        if (!string.IsNullOrEmpty(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-        return RedirectToAction(nameof(Dashboard));
+        return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
     }
 
     // POST: /Admin/RenewLoan
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> RenewLoan(int loanId, string? returnUrl)
     {
         var loan = await _context.Loans
@@ -220,28 +272,36 @@ public partial class AdminController : Controller
         if (loan == null)
         {
             TempData["ErrorMessage"] = "Loan not found.";
-            return RedirectToAction(nameof(Circulation));
+            return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
-        var policy = loan.User?.Role?.Policy;
+        if (loan.ReturnedAt != null)
+        {
+            TempData["ErrorMessage"] = $"Cannot renew loan #{loanId} because it has already been returned.";
+            return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
+        }
+
+        if (loan.User == null || loan.User.Status != "Active")
+        {
+            TempData["ErrorMessage"] = "Cannot renew loan because the reader account is suspended or missing.";
+            return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
+        }
+
+        var policy = loan.User.Role?.Policy;
         var maxRenewals = policy?.MaxRenewals ?? 1;
         if (loan.RenewalCount >= maxRenewals)
         {
             TempData["ErrorMessage"] = $"Cannot renew: Maximum renewals ({maxRenewals}) reached for this reader's role.";
-            return RedirectToAction(nameof(Circulation));
+            return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
-        int extensionDays = policy?.LoanDays ?? 14;
+        int extensionDays = (policy != null && policy.LoanDays > 0) ? policy.LoanDays : 14;
         loan.RenewalCount++;
         loan.DueAt = loan.DueAt.AddDays(extensionDays);
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = $"Loan {loanId} renewed! New due date: {loan.DueAt:dd MMM yyyy}. Renewal count: {loan.RenewalCount}/{maxRenewals}.";
-        if (!string.IsNullOrEmpty(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-        return RedirectToAction(nameof(Circulation));
+        return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
     }
 
     // GET: /Admin/Reservations
@@ -255,7 +315,7 @@ public partial class AdminController : Controller
             .ToListAsync();
 
         ViewBag.AvailableCopies = await _context.BookCopies
-            .Where(c => c.Status == "Available")
+            .Where(c => c.Status == "Available" && c.CopyCondition != "Damaged")
             .ToListAsync();
 
         return View(reservations);
@@ -263,32 +323,61 @@ public partial class AdminController : Controller
 
     // POST: /Admin/FulfillReservation
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> FulfillReservation(int reservationId, int? copyId, string? returnUrl)
     {
         var res = await _context.Reservations
             .Include(r => r.Book)
+            .Include(r => r.User)
             .FirstOrDefaultAsync(r => r.ReservationId == reservationId);
 
         if (res == null)
         {
             TempData["ErrorMessage"] = "Reservation not found.";
-            return RedirectToAction(nameof(Dashboard));
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
-        BookCopy? copy = null;
+        if (res.Status != "PENDING")
+        {
+            TempData["ErrorMessage"] = "Only pending reservations can be fulfilled.";
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
+        }
+
+        if (res.User == null || res.User.Status != "Active")
+        {
+            TempData["ErrorMessage"] = "Cannot fulfill reservation for a suspended or missing reader.";
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
+        }
+
+        BookCopy? copy;
         if (copyId.HasValue)
         {
             copy = await _context.BookCopies.FindAsync(copyId.Value);
+            if (copy == null || copy.BookId != res.BookId || copy.Status != "Available" || copy.CopyCondition == "Damaged")
+            {
+                TempData["ErrorMessage"] = "Selected copy is not valid, available, or undamaged for this book.";
+                return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
+            }
+            bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == copy.CopyId && l.ReturnedAt == null);
+            if (copyHasActiveLoan)
+            {
+                TempData["ErrorMessage"] = "Selected copy already has an active loan record.";
+                return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
+            }
         }
         else
         {
-            copy = await _context.BookCopies.FirstOrDefaultAsync(c => c.BookId == res.BookId && c.Status == "Available");
+            copy = await _context.BookCopies
+                .FirstOrDefaultAsync(c => c.BookId == res.BookId
+                                          && c.Status == "Available"
+                                          && c.CopyCondition != "Damaged"
+                                          && !_context.Loans.Any(l => l.CopyId == c.CopyId && l.ReturnedAt == null));
         }
 
         if (copy == null)
         {
             TempData["ErrorMessage"] = "No available copy found to fulfill this reservation.";
-            return RedirectToAction(nameof(Dashboard));
+            return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
         res.FulfilledCopyId = copy.CopyId;
@@ -298,10 +387,6 @@ public partial class AdminController : Controller
         await _context.SaveChangesAsync();
         TempData["SuccessMessage"] = $"Reservation {reservationId} fulfilled with Copy {copy.CopyId}!";
 
-        if (!string.IsNullOrEmpty(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-        return RedirectToAction(nameof(Dashboard));
+        return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
     }
 }

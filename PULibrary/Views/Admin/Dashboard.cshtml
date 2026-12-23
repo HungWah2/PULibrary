@@ -1,6 +1,9 @@
+@using Microsoft.AspNetCore.Http
 @model PULibrary.Models.AdminDashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    string staffFullName = Context.Session.GetString("UserName") ?? "Staff";
+    string staffFirstName = staffFullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Staff";
 }
 
 @section Styles {
@@ -10,7 +13,7 @@
 <div class="jy-page-heading">
     <div class="jy-section-label">YOUR LIBRARY AT A GLANCE</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Good morning, Jamie.</h1>
+        <h1 class="jy-page-title">Good morning, @staffFirstName.</h1>
         <a asp-action="Circulation" class="jy-btn-primary">Open circulation desk →</a>
     </div>
     <div class="jy-page-subtitle">A clear view of lending, reservations and the readers who need a hand.</div>
@@ -43,7 +46,7 @@
     <div class="jy-metric-card">
         <div class="jy-metric-label">Copies in repair</div>
         <div class="jy-metric-value">@Model.CopiesInRepairCount</div>
-        <a asp-action="Copies" class="jy-metric-link">View damaged copies →</a>
+        <a asp-action="Copies" asp-route-condition="Damaged" class="jy-metric-link">View damaged copies →</a>
     </div>
 
     <!-- Available copies -->

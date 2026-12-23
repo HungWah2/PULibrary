@@ -17,6 +17,8 @@ public class CatalogController : Controller
     // GET: /Catalog or /Catalog/Index
     public async Task<IActionResult> Index(string? search, string? category, int page = 1, int pageSize = 8)
     {
+        pageSize = pageSize <= 0 ? 8 : Math.Min(pageSize, 100);
+
         var query = _context.Books
             .Include(b => b.AssociateBookAuthors).ThenInclude(aba => aba.Author)
             .Include(b => b.AssociateBookPublishers).ThenInclude(abp => abp.Publisher)
@@ -28,7 +30,7 @@ public class CatalogController : Controller
         {
             var term = search.Trim().ToLower();
             query = query.Where(b => b.Title.ToLower().Contains(term) ||
-                                     (b.Isbn != null && b.Isbn.Contains(term)) ||
+                                     (b.Isbn != null && b.Isbn.ToLower().Contains(term)) ||
                                      b.AssociateBookAuthors.Any(a => a.Author!.AuthorName.ToLower().Contains(term)));
         }
 
@@ -40,8 +42,8 @@ public class CatalogController : Controller
         query = query.OrderBy(b => b.Title);
 
         int totalCount = await query.CountAsync();
-        int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
-        page = Math.Max(1, Math.Min(page, totalPages > 0 ? totalPages : 1));
+        int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        page = Math.Max(1, Math.Min(page, totalPages));
 
         var books = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
@@ -71,29 +73,40 @@ public class CatalogController : Controller
             return NotFound();
         }
 
-        int currentUserId = HttpContext.Session.GetInt32("UserId") ?? 1001; // Default to Jamie Lee if anonymous
-        ViewBag.CurrentUserId = currentUserId;
+        ViewBag.CurrentUserId = HttpContext.Session.GetInt32("UserId");
 
         return View(book);
     }
 
     // POST: /Catalog/Reserve
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Reserve(int bookId)
     {
-        int currentUserId = HttpContext.Session.GetInt32("UserId") ?? 1001;
+        int? sessionUserId = HttpContext.Session.GetInt32("UserId");
+        if (!sessionUserId.HasValue)
+        {
+            TempData["ErrorMessage"] = "Please sign in to reserve a book.";
+            return RedirectToAction("SignIn", "Account", new { returnUrl = Url?.Action(nameof(Detail), new { id = bookId }) });
+        }
 
-        var user = await _context.Users.FindAsync(currentUserId);
+        var bookExists = await _context.Books.AnyAsync(b => b.BookId == bookId);
+        if (!bookExists)
+        {
+            return NotFound();
+        }
+
+        var user = await _context.Users.FindAsync(sessionUserId.Value);
         if (user == null || user.Status != "Active")
         {
             TempData["ErrorMessage"] = "Reader account not found or suspended.";
             return RedirectToAction(nameof(Detail), new { id = bookId });
         }
 
-        var existingPending = await _context.Reservations
-            .FirstOrDefaultAsync(r => r.UserId == currentUserId && r.BookId == bookId && r.Status == "PENDING");
+        var existingActive = await _context.Reservations
+            .FirstOrDefaultAsync(r => r.UserId == sessionUserId.Value && r.BookId == bookId && (r.Status == "PENDING" || r.Status == "READY"));
 
-        if (existingPending != null)
+        if (existingActive != null)
         {
             TempData["ErrorMessage"] = "You already have an active hold queue reservation for this book!";
             return RedirectToAction(nameof(Detail), new { id = bookId });
@@ -101,7 +114,7 @@ public class CatalogController : Controller
 
         var res = new Reservation
         {
-            UserId = currentUserId,
+            UserId = sessionUserId.Value,
             BookId = bookId,
             ReservedAt = DateTime.Now,
             Status = "PENDING"

@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = Model.Title;
     int totalCopies = Model.Copies.Count;
-    int availableCopies = Model.Copies.Count(c => c.Status == "Available");
+    int availableCopies = Model.Copies.Count(c => c.Status == "Available" && c.CopyCondition != "Damaged");
     var authors = Model.AssociateBookAuthors.Select(a => a.Author?.AuthorName).Where(n => !string.IsNullOrEmpty(n)).ToList();
     var publishers = Model.AssociateBookPublishers.Select(p => p.Publisher?.PublisherName).Where(n => !string.IsNullOrEmpty(n)).ToList();
     var categories = Model.AssociateBookCategories.Select(c => c.Category?.CategoryName).Where(n => !string.IsNullOrEmpty(n)).ToList();
@@ -157,7 +157,13 @@
                             </span>
                         </td>
                         <td>
-                            @if (copy.Status == "Available")
+                            @if (copy.Status == "Available" && copy.CopyCondition == "Damaged")
+                            {
+                                <span class="jy-badge jy-badge-overdue">
+                                    <span class="jy-badge-dot"></span> In Repair
+                                </span>
+                            }
+                            else if (copy.Status == "Available")
                             {
                                 <span class="jy-badge jy-badge-available">
                                     <span class="jy-badge-dot"></span> Available

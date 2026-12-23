@@ -137,7 +137,7 @@
                             <td class="text-end">
                                 <div class="d-flex justify-content-end align-items-center gap-2">
                                     <button type="button" class="btn btn-sm btn-link p-0 jy-action-link"
-                                            onclick="openEditBookModal(@book.BookId, @System.Text.Json.JsonSerializer.Serialize(book.Title), @System.Text.Json.JsonSerializer.Serialize(book.Isbn ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Language), @book.Edition, @System.Text.Json.JsonSerializer.Serialize(book.Authors.FirstOrDefault() ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Publishers.FirstOrDefault() ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Categories.FirstOrDefault() ?? ""))">
+                                            onclick="openEditBookModal(@book.BookId, @System.Text.Json.JsonSerializer.Serialize(book.Title), @System.Text.Json.JsonSerializer.Serialize(book.Isbn ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Language), @book.Edition, @System.Text.Json.JsonSerializer.Serialize(book.Authors.FirstOrDefault() ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Publishers.FirstOrDefault() ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Categories.FirstOrDefault() ?? ""), @System.Text.Json.JsonSerializer.Serialize(book.Description ?? ""))">
                                         Edit ✎
                                     </button>
                                     <span class="jy-divider-pipe">|</span>
@@ -200,7 +200,7 @@
                 <div class="modal-body d-flex flex-column gap-3 jy-modal-body">
                     <div>
                         <label class="jy-form-label">Book Title *</label>
-                        <input type="text" name="title" required class="form-control jy-form-control" placeholder="e.g. Modern Software Engineering" />
+                        <input type="text" name="title" required maxlength="50" class="form-control jy-form-control" placeholder="e.g. Modern Software Engineering" />
                     </div>
                     <div class="row g-2">
                         <div class="col-7">
@@ -222,17 +222,17 @@
                         </div>
                         <div class="col-6">
                             <label class="jy-form-label">Category</label>
-                            <input type="text" name="categoryName" class="form-control jy-form-control" placeholder="e.g. Computer Science" />
+                            <input type="text" name="categoryName" maxlength="30" class="form-control jy-form-control" placeholder="e.g. Computer Science" />
                         </div>
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="jy-form-label">Author Name</label>
-                            <input type="text" name="authorName" class="form-control jy-form-control" placeholder="e.g. Martin Fowler" />
+                            <input type="text" name="authorName" maxlength="30" class="form-control jy-form-control" placeholder="e.g. Martin Fowler" />
                         </div>
                         <div class="col-6">
                             <label class="jy-form-label">Publisher</label>
-                            <input type="text" name="publisherName" class="form-control jy-form-control" placeholder="e.g. Addison-Wesley" />
+                            <input type="text" name="publisherName" maxlength="30" class="form-control jy-form-control" placeholder="e.g. Addison-Wesley" />
                         </div>
                     </div>
                     <div>
@@ -263,7 +263,7 @@
                 <div class="modal-body d-flex flex-column gap-3 jy-modal-body">
                     <div>
                         <label class="jy-form-label">Book Title *</label>
-                        <input type="text" id="editBookTitle" name="title" required class="form-control jy-form-control" />
+                        <input type="text" id="editBookTitle" name="title" required maxlength="50" class="form-control jy-form-control" />
                     </div>
                     <div class="row g-2">
                         <div class="col-7">
@@ -285,17 +285,17 @@
                         </div>
                         <div class="col-6">
                             <label class="jy-form-label">Category</label>
-                            <input type="text" id="editBookCategory" name="categoryName" class="form-control jy-form-control" />
+                            <input type="text" id="editBookCategory" name="categoryName" maxlength="30" class="form-control jy-form-control" />
                         </div>
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="jy-form-label">Author Name</label>
-                            <input type="text" id="editBookAuthor" name="authorName" class="form-control jy-form-control" />
+                            <input type="text" id="editBookAuthor" name="authorName" maxlength="30" class="form-control jy-form-control" />
                         </div>
                         <div class="col-6">
                             <label class="jy-form-label">Publisher</label>
-                            <input type="text" id="editBookPublisher" name="publisherName" class="form-control jy-form-control" />
+                            <input type="text" id="editBookPublisher" name="publisherName" maxlength="30" class="form-control jy-form-control" />
                         </div>
                     </div>
                     <div>
@@ -314,7 +314,7 @@
 
 @section Scripts {
     <script>
-        function openEditBookModal(bookId, title, isbn, language, edition, author, publisher, category) {
+        function openEditBookModal(bookId, title, isbn, language, edition, author, publisher, category, description) {
             document.getElementById('editBookId').value = bookId;
             document.getElementById('editBookTitle').value = title;
             document.getElementById('editBookIsbn').value = isbn || '';
@@ -323,6 +323,7 @@
             document.getElementById('editBookAuthor').value = author || '';
             document.getElementById('editBookPublisher').value = publisher || '';
             document.getElementById('editBookCategory').value = category || '';
+            document.getElementById('editBookDescription').value = description || '';
 
             var modal = new bootstrap.Modal(document.getElementById('editBookModal'));
             modal.show();

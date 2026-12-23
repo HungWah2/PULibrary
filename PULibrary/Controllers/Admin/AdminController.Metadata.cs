@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -10,6 +10,7 @@ public partial class AdminController : Controller
     // GET: /Admin/Metadata
     public async Task<IActionResult> Metadata(int authorPage = 1, int publisherPage = 1, int categoryPage = 1, int pageSize = 8)
     {
+        pageSize = NormalizePageSize(pageSize);
         var authorQuery = _context.Authors.Include(a => a.AssociateBookAuthors).OrderBy(a => a.AuthorName);
         int authorTotal = await authorQuery.CountAsync();
         int authorPages = Math.Max(1, (int)Math.Ceiling(authorTotal / (double)pageSize));
@@ -48,7 +49,7 @@ public partial class AdminController : Controller
     // POST: /Admin/AddAuthor
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddAuthor(string name)
+    public async Task<IActionResult> AddAuthor(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -79,7 +80,7 @@ public partial class AdminController : Controller
     // POST: /Admin/UpdateAuthor
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateAuthor(short authorId, string name)
+    public async Task<IActionResult> UpdateAuthor(short authorId, string? name)
     {
         var author = await _context.Authors.FindAsync(authorId);
         if (author == null)
@@ -141,7 +142,7 @@ public partial class AdminController : Controller
     // POST: /Admin/AddPublisher
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddPublisher(string name)
+    public async Task<IActionResult> AddPublisher(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -172,7 +173,7 @@ public partial class AdminController : Controller
     // POST: /Admin/UpdatePublisher
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdatePublisher(short publisherId, string name)
+    public async Task<IActionResult> UpdatePublisher(short publisherId, string? name)
     {
         var pub = await _context.Publishers.FindAsync(publisherId);
         if (pub == null)
@@ -234,7 +235,7 @@ public partial class AdminController : Controller
     // POST: /Admin/AddCategory
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddCategory(string name)
+    public async Task<IActionResult> AddCategory(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -265,7 +266,7 @@ public partial class AdminController : Controller
     // POST: /Admin/UpdateCategory
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateCategory(short categoryId, string name)
+    public async Task<IActionResult> UpdateCategory(short categoryId, string? name)
     {
         var cat = await _context.Categories.FindAsync(categoryId);
         if (cat == null)

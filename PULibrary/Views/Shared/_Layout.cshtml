@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Http
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,14 +20,17 @@
         string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Dashboard";
         string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Admin";
 
-        string userName = Context.Session.GetString("UserName") ?? "Jamie Lee";
-        string rawUserRole = Context.Session.GetString("UserRole") ?? "Admin";
+        int? sessionUserId = Context.Session.GetInt32("UserId");
+        int sessionRoleId = Context.Session.GetInt32("RoleId") ?? 0;
+        bool isSignedIn = sessionUserId.HasValue;
+
+        string userName = isSignedIn ? (Context.Session.GetString("UserName") ?? "Reader") : "Guest Reader";
+        string rawUserRole = isSignedIn ? (Context.Session.GetString("UserRole") ?? "Member") : "Visitor";
         string userRole = System.Text.RegularExpressions.Regex.Replace(rawUserRole, @"\s*·\s*Role\s*\d+", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
         if (userRole.StartsWith("Role ", StringComparison.OrdinalIgnoreCase)) userRole = "Member";
-        int userId = Context.Session.GetInt32("UserId") ?? 1001;
         string initials = string.Join("", userName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(s => s[0])).ToUpper();
-        if (string.IsNullOrEmpty(initials)) initials = "JL";
-        bool isStaff = userRole.Contains("Admin") || userRole.Contains("Librarian");
+        if (string.IsNullOrEmpty(initials)) initials = isSignedIn ? "RD" : "GR";
+        bool isStaff = isSignedIn && sessionRoleId >= 3;
     }
 
     <div class="jy-app-container">
@@ -137,12 +140,15 @@
                             <span class="jy-nav-text">Browse catalog</span>
                         </a>
 
-                        <a asp-controller="User" asp-action="Profile" asp-route-id="@userId" class="jy-nav-item @(currentController == "User" ? "active" : "")">
-                            <span class="jy-nav-icon">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            </span>
-                            <span class="jy-nav-text">My loans &amp; history</span>
-                        </a>
+                        @if (isSignedIn)
+                        {
+                            <a asp-controller="User" asp-action="Profile" asp-route-id="@sessionUserId" class="jy-nav-item @(currentController == "User" ? "active" : "")">
+                                <span class="jy-nav-icon">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                </span>
+                                <span class="jy-nav-text">My loans &amp; history</span>
+                            </a>
+                        }
                     </nav>
 
                     @if (isStaff)
@@ -165,7 +171,14 @@
                     <div class="jy-account-name">@userName</div>
                     <div class="jy-account-role">@userRole</div>
                     <div class="jy-account-meta">
-                        <a asp-controller="User" asp-action="Profile" asp-route-id="@userId" class="jy-account-link">Profile &amp; Settings</a>
+                        @if (isSignedIn)
+                        {
+                            <a asp-controller="User" asp-action="Profile" asp-route-id="@sessionUserId" class="jy-account-link">Profile &amp; Settings</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="jy-account-link">Sign in / Register</a>
+                        }
                     </div>
                 </div>
             </div>
@@ -182,7 +195,14 @@
                     <span class="jy-session-time">@DateTime.Now.ToString("dddd, dd MMMM yyyy · HH:mm")</span>
                     <span class="jy-session-divider"></span>
                     <span class="jy-session-badge">@initials · @userRole</span>
-                    <button type="button" class="jy-btn-secondary jy-logout-btn ms-2" data-post="@Url.Action("SignOut", "Account")">Log out</button>
+                    @if (isSignedIn)
+                    {
+                        <button type="button" class="jy-btn-secondary jy-logout-btn ms-2" data-post="@Url.Action("SignOut", "Account")">Log out</button>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="SignIn" class="jy-btn-secondary jy-logout-btn ms-2">Sign in</a>
+                    }
                 </div>
             </header>
 

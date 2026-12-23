@@ -44,3 +44,5 @@ app.MapControllerRoute(
     pattern: "{controller=Catalog}/{action=Index}/{id?}");
 
 app.Run();
+
+public partial class Program { }

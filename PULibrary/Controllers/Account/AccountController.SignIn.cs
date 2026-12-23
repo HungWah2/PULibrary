@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -30,7 +30,7 @@ public partial class AccountController : Controller
     // POST: /Account/SignIn
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SignIn(string username, string password, string? returnUrl)
+    public async Task<IActionResult> SignIn(string? username, string? password, string? returnUrl)
     {
         ViewBag.ReturnUrl = returnUrl;
         ViewBag.IsDevelopment = _env.IsDevelopment();
@@ -50,7 +50,7 @@ public partial class AccountController : Controller
         // Security check 1: Check account existence & Active status
         if (user == null || user.Status != "Active")
         {
-            ModelState.AddModelError("", "We couldnâ€™t sign you in. Check your username and password, then try again.");
+            ModelState.AddModelError("", "We couldn't sign you in. Check your username and password, then try again.");
             await PopulateQuickUsersIfDevelopment();
             return View();
         }
@@ -58,7 +58,7 @@ public partial class AccountController : Controller
         // Security check 2: Verify password using BCrypt (or legacy compatibility)
         if (!PasswordHelper.VerifyPassword(password, user.PasswordHash, out bool needsRehash))
         {
-            ModelState.AddModelError("", "We couldnâ€™t sign you in. Check your username and password, then try again.");
+            ModelState.AddModelError("", "We couldn't sign you in. Check your username and password, then try again.");
             await PopulateQuickUsersIfDevelopment();
             return View();
         }
@@ -78,7 +78,7 @@ public partial class AccountController : Controller
         HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? "Member");
         HttpContext.Session.SetInt32("RoleId", user.RoleId);
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        if (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);
         }

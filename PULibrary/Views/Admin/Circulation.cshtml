@@ -28,6 +28,7 @@
             </div>
 
             <form asp-action="IssueBook" method="post" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
                 <div>
                     <label class="jy-form-label">Select Reader *</label>
                     <select name="userId" required class="form-select jy-form-control">

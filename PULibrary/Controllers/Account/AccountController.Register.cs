@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +21,13 @@ public partial class AccountController : Controller
     // POST: /Account/Register
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(string name, string username, string email, string phone, string password, string confirmPassword)
+    public async Task<IActionResult> Register(string? name, string? username, string? email, string? phone, string? password, string? confirmPassword)
     {
+        ViewBag.Name = name;
+        ViewBag.Username = username;
+        ViewBag.Email = email;
+        ViewBag.Phone = phone;
+
         // 1. Validate required fields
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -73,6 +79,15 @@ public partial class AccountController : Controller
         {
             ModelState.AddModelError("email", "Please provide a valid email address (e.g. reader@example.com).");
         }
+        else
+        {
+            var normalizedEmail = cleanEmail.ToLower();
+            var emailExists = await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail);
+            if (emailExists)
+            {
+                ModelState.AddModelError("email", "An account with this email address already exists.");
+            }
+        }
 
         // 4. Validate phone number (must be exact 10 digits as required by database schema)
         var phoneDigits = new string((phone ?? "").Where(char.IsDigit).ToArray());
@@ -86,9 +101,13 @@ public partial class AccountController : Controller
         {
             ModelState.AddModelError("password", "Password is required.");
         }
-        else if (password.Length < 6)
+        else if (password.Trim().Length < 6)
         {
             ModelState.AddModelError("password", "Password must be at least 6 characters long.");
+        }
+        else if (Encoding.UTF8.GetByteCount(password.Trim()) > PasswordHelper.MaxPasswordBytes)
+        {
+            ModelState.AddModelError("password", "Password cannot exceed 72 bytes.");
         }
         else if (password != confirmPassword)
         {
@@ -103,12 +122,18 @@ public partial class AccountController : Controller
         // Security check: newly registered users are ALWAYS assigned RoleId = 1 (Member / Reader).
         // Higher privileges (Researcher, Librarian, Admin) must be granted by administrators in the portal.
         const short standardMemberRoleId = 1;
+        var memberRole = await _context.Roles.FindAsync(standardMemberRoleId);
+        if (memberRole == null)
+        {
+            ModelState.AddModelError("", "Registration is temporarily unavailable because the default Member role is not configured.");
+            return View();
+        }
 
         var newUser = new User
         {
             Username = normalizedUsername,
-            PasswordHash = PasswordHelper.HashPassword(password),
-            Name = name.Trim(),
+            PasswordHash = PasswordHelper.HashPassword(password!),
+            Name = name!.Trim(),
             Phone = phoneDigits,
             Email = cleanEmail,
             Status = "Active",

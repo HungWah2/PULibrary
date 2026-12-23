@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -19,20 +19,28 @@ public partial class AccountController : Controller
         }
 
         var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == id);
-        if (user != null)
+        if (user == null)
         {
-            HttpContext.Session.SetInt32("UserId", user.UserId);
-            HttpContext.Session.SetString("UserName", user.Name);
-            HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? "Member");
-            HttpContext.Session.SetInt32("RoleId", user.RoleId);
+            return NotFound();
         }
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        if (user.Status != "Active")
+        {
+            TempData["ErrorMessage"] = "Cannot quick-switch to a suspended account.";
+            return RedirectToAction(nameof(SignIn));
+        }
+
+        HttpContext.Session.SetInt32("UserId", user.UserId);
+        HttpContext.Session.SetString("UserName", user.Name);
+        HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? "Member");
+        HttpContext.Session.SetInt32("RoleId", user.RoleId);
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl))
         {
             return Redirect(returnUrl);
         }
 
-        if (user?.RoleId >= 3)
+        if (user.RoleId >= 3)
         {
             return RedirectToAction("Dashboard", "Admin");
         }

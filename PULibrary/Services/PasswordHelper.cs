@@ -1,7 +1,11 @@
+using System.Text;
+
 namespace PULibrary.Services;
 
 public static class PasswordHelper
 {
+    public const int MaxPasswordBytes = 72;
+
     /// <summary>
     /// Hashes a plaintext password using BCrypt with a secure work factor.
     /// </summary>
@@ -11,7 +15,14 @@ public static class PasswordHelper
         {
             throw new ArgumentException("Password cannot be null or empty.", nameof(password));
         }
-        return BCrypt.Net.BCrypt.HashPassword(password.Trim(), workFactor: 11);
+
+        string clean = password.Trim();
+        if (Encoding.UTF8.GetByteCount(clean) > MaxPasswordBytes)
+        {
+            throw new ArgumentException("Password cannot exceed 72 bytes.", nameof(password));
+        }
+
+        return BCrypt.Net.BCrypt.HashPassword(clean, workFactor: 11);
     }
 
     /// <summary>
@@ -28,6 +39,10 @@ public static class PasswordHelper
         }
 
         string cleanInput = enteredPassword.Trim();
+        if (Encoding.UTF8.GetByteCount(cleanInput) > MaxPasswordBytes)
+        {
+            return false;
+        }
 
         // 1. Standard BCrypt verification ($2a$, $2b$, $2y$, $2x$)
         if (storedHash.StartsWith("$2a$") || storedHash.StartsWith("$2b$") || storedHash.StartsWith("$2y$") || storedHash.StartsWith("$2x$"))

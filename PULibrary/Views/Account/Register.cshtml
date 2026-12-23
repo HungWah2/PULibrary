@@ -1,7 +1,6 @@
 @{
     Layout = "_AuthLayout";
     ViewData["Title"] = "Register - JingYi Public Library";
-    var roles = ViewBag.Roles as List<PULibrary.Models.Role> ?? new();
 }
 
 @section Styles {
@@ -81,22 +80,22 @@
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="jy-form-label">Full name <span class="text-danger">*</span></label>
-                                <input type="text" name="name" required maxlength="30" class="form-control jy-form-control" placeholder="Enter full name" />
+                                <input type="text" name="name" value="@ViewBag.Name" required maxlength="30" class="form-control jy-form-control" placeholder="Enter full name" />
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="jy-form-label">Username <span class="text-danger">*</span></label>
-                                <input type="text" name="username" required maxlength="20" class="form-control jy-form-control" placeholder="Enter username" />
+                                <input type="text" name="username" value="@ViewBag.Username" required maxlength="20" class="form-control jy-form-control" placeholder="Enter username" />
                             </div>
                         </div>
 
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Email address</label>
-                                <input type="email" name="email" maxlength="100" class="form-control jy-form-control" placeholder="Enter email address" />
+                                <label class="jy-form-label">Email address <span class="text-danger">*</span></label>
+                                <input type="email" name="email" value="@ViewBag.Email" required maxlength="100" class="form-control jy-form-control" placeholder="Enter email address" />
                             </div>
                             <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Phone number</label>
-                                <input type="tel" name="phone" maxlength="10" class="form-control jy-form-control" placeholder="10-digit number" />
+                                <label class="jy-form-label">Phone number <span class="text-danger">*</span></label>
+                                <input type="tel" name="phone" value="@ViewBag.Phone" required maxlength="10" class="form-control jy-form-control" placeholder="10-digit number" />
                             </div>
                         </div>
 

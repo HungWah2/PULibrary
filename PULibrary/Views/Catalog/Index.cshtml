@@ -22,6 +22,7 @@
 <!-- Search & filter bar -->
 <div class="jy-panel jy-filter-panel">
     <form method="get" asp-action="Index" class="d-flex flex-column gap-3">
+        <input type="hidden" name="category" value="@selectedCat" />
         <div class="d-flex gap-3 align-items-center">
             <div class="input-group jy-search-group">
                 <span class="input-group-text jy-search-icon">
@@ -45,45 +46,56 @@
 
 <!-- Books Grid / Cards -->
 <div class="row g-4">
-    @foreach (var book in Model)
+    @if (Model.Any())
     {
-        int totalCopies = book.Copies.Count;
-        int availableCopies = book.Copies.Count(c => c.Status == "Available");
-        var authors = book.AssociateBookAuthors.Select(a => a.Author?.AuthorName).Where(n => !string.IsNullOrEmpty(n)).ToList();
+        @foreach (var book in Model)
+        {
+            int totalCopies = book.Copies.Count;
+            int availableCopies = book.Copies.Count(c => c.Status == "Available" && c.CopyCondition != "Damaged");
+            var authors = book.AssociateBookAuthors.Select(a => a.Author?.AuthorName).Where(n => !string.IsNullOrEmpty(n)).ToList();
 
-        <div class="col-md-6 col-lg-4">
-            <div class="jy-panel h-100 justify-content-between">
-                <div class="d-flex gap-3 align-items-start">
-                    <!-- Book cover -->
-                    <div class="jy-book-cover-thumb jy-catalog-card-cover">
-                        <div class="jy-cover-title">@book.Title</div>
-                        <div class="jy-cover-rule"></div>
-                        <div class="jy-cover-author">@(authors.FirstOrDefault() ?? "")</div>
+            <div class="col-md-6 col-lg-4">
+                <div class="jy-panel h-100 justify-content-between">
+                    <div class="d-flex gap-3 align-items-start">
+                        <!-- Book cover -->
+                        <div class="jy-book-cover-thumb jy-catalog-card-cover">
+                            <div class="jy-cover-title">@book.Title</div>
+                            <div class="jy-cover-rule"></div>
+                            <div class="jy-cover-author">@(authors.FirstOrDefault() ?? "")</div>
+                        </div>
+
+                        <div class="jy-catalog-card-body">
+                            <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-catalog-card-link">
+                                <h3 class="jy-catalog-card-title">@book.Title</h3>
+                            </a>
+                            <div class="jy-catalog-card-authors">
+                                @(authors.Any() ? string.Join(", ", authors) : "Unknown author")
+                            </div>
+                            <div class="jy-catalog-card-meta">
+                                Language: @book.Language · Edition @book.Edition
+                            </div>
+
+                            <div>
+                                <span class="jy-badge @(availableCopies > 0 ? "jy-badge-available" : "jy-badge-waiting")">
+                                    <span class="jy-badge-dot"></span> @availableCopies of @totalCopies available
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="jy-catalog-card-body">
-                        <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-catalog-card-link">
-                            <h3 class="jy-catalog-card-title">@book.Title</h3>
-                        </a>
-                        <div class="jy-catalog-card-authors">
-                            @(authors.Any() ? string.Join(", ", authors) : "Unknown author")
-                        </div>
-                        <div class="jy-catalog-card-meta">
-                            Language: @book.Language · Edition @book.Edition
-                        </div>
-
-                        <div>
-                            <span class="jy-badge @(availableCopies > 0 ? "jy-badge-available" : "jy-badge-waiting")">
-                                <span class="jy-badge-dot"></span> @availableCopies of @totalCopies available
-                            </span>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 jy-catalog-card-footer">
+                        <span class="jy-cell-sub">Book #@book.BookId</span>
+                        <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-btn-secondary jy-catalog-card-btn">View &amp; Reserve →</a>
                     </div>
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 jy-catalog-card-footer">
-                    <span class="jy-cell-sub">Book #@book.BookId</span>
-                    <a asp-action="Detail" asp-route-id="@book.BookId" class="jy-btn-secondary jy-catalog-card-btn">View &amp; Reserve →</a>
-                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="jy-panel text-center py-5 text-muted">
+                No books match your search or category filter.
             </div>
         </div>
     }

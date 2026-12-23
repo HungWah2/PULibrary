@@ -81,6 +81,7 @@ public class BookCatalogItemViewModel
     public string Language { get; set; } = string.Empty;
     public short Edition { get; set; }
     public string? CoverImage { get; set; }
+    public string? Description { get; set; }
     public List<string> Authors { get; set; } = new();
     public List<string> Publishers { get; set; } = new();
     public List<string> Categories { get; set; } = new();
