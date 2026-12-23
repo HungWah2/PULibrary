@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Catalog metadata";
+    ViewData["Title"] = L["PageTitle.Metadata"];
     var authors = ViewBag.Authors as List<PULibrary.Models.Author> ?? new();
     var publishers = ViewBag.Publishers as List<PULibrary.Models.Publisher> ?? new();
     var categories = ViewBag.Categories as List<PULibrary.Models.Category> ?? new();
@@ -22,12 +22,12 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">CLASSIFICATION & AUTHORITY FILES</div>
+    <div class="jy-section-label">@L["AdminMetadata.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Catalog metadata management.</h1>
-        <a asp-action="Books" class="jy-btn-secondary">Book catalog →</a>
+        <h1 class="jy-page-title">@L["AdminMetadata.Title"]</h1>
+        <a asp-action="Books" class="jy-btn-secondary">@L["AdminMetadata.BookCatalogLink"]</a>
     </div>
-    <div class="jy-page-subtitle">Maintain authority records for authors, publishers, and subject categories linked to books.</div>
+    <div class="jy-page-subtitle">@L["AdminMetadata.Subtitle"]</div>
 </div>
 
 <div class="row g-4">
@@ -36,42 +36,42 @@
         <div class="jy-panel">
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
-                    <div class="jy-panel-heading-title">Authors</div>
-                    <div class="jy-panel-heading-desc">@authorTotalCount authors registered</div>
+                    <div class="jy-panel-heading-title">@L["AdminMetadata.AuthorsTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L.Format("AdminMetadata.AuthorsDesc", authorTotalCount)</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addAuthorModal">
-                    + Add
+                    @L["Common.Add"]
                 </button>
             </div>
             <div class="jy-table-container">
                 <table class="jy-table jy-metadata-table">
                     <thead>
                         <tr>
-                            <th>AUTHOR</th>
-                            <th>BOOKS</th>
-                            <th>ACTIONS</th>
+                            <th>@L["AdminMetadata.ColAuthor"]</th>
+                            <th>@L["AdminMetadata.ColBooks"]</th>
+                            <th>@L["AdminMetadata.ColActions"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!authors.Any())
                         {
                             <tr>
-                                <td colspan="3" class="text-muted text-center py-3">No authors found.</td>
+                                <td colspan="3" class="text-muted text-center py-3">@L["AdminMetadata.NoAuthors"]</td>
                             </tr>
                         }
                         @foreach (var a in authors)
                         {
                             <tr>
                                 <td class="jy-metadata-name">@a.AuthorName</td>
-                                <td class="jy-cell-green">@a.AssociateBookAuthors.Count title(s)</td>
+                                <td class="jy-cell-green">@L.Format("AdminMetadata.TitleCount", a.AssociateBookAuthors.Count)</td>
                                 <td class="jy-metadata-actions-cell">
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditAuthorModal(@a.AuthorId, @System.Text.Json.JsonSerializer.Serialize(a.AuthorName))">
-                                        Edit
+                                        @L["Common.Edit"]
                                     </button>
                                     <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
                                             data-post="@Url.Action("DeleteAuthor")"
                                             data-fields="@System.Text.Json.JsonSerializer.Serialize(new { authorId = a.AuthorId })"
-                                            data-confirm="Delete author &quot;@a.AuthorName&quot;?">Delete</button>
+                                            data-confirm="@L.Format("AdminMetadata.DeleteAuthorConfirm", a.AuthorName)">@L["Common.Delete"]</button>
                                 </td>
                             </tr>
                         }
@@ -81,7 +81,7 @@
             @if (authorTotalPages > 1)
             {
                 <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
-                    <span class="jy-text-muted-xs">Page @authorPage of @authorTotalPages</span>
+                    <span class="jy-text-muted-xs">@L.Format("Common.PageOf", authorPage, authorTotalPages)</span>
                     <div class="d-flex gap-1 align-items-center">
                         @if (authorPage > 1)
                         {
@@ -106,42 +106,42 @@
         <div class="jy-panel">
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
-                    <div class="jy-panel-heading-title">Publishers</div>
-                    <div class="jy-panel-heading-desc">@publisherTotalCount publishers registered</div>
+                    <div class="jy-panel-heading-title">@L["AdminMetadata.PublishersTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L.Format("AdminMetadata.PublishersDesc", publisherTotalCount)</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addPublisherModal">
-                    + Add
+                    @L["Common.Add"]
                 </button>
             </div>
             <div class="jy-table-container">
                 <table class="jy-table jy-metadata-table">
                     <thead>
                         <tr>
-                            <th>PUBLISHER</th>
-                            <th>BOOKS</th>
-                            <th>ACTIONS</th>
+                            <th>@L["AdminMetadata.ColPublisher"]</th>
+                            <th>@L["AdminMetadata.ColBooks"]</th>
+                            <th>@L["AdminMetadata.ColActions"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!publishers.Any())
                         {
                             <tr>
-                                <td colspan="3" class="text-muted text-center py-3">No publishers found.</td>
+                                <td colspan="3" class="text-muted text-center py-3">@L["AdminMetadata.NoPublishers"]</td>
                             </tr>
                         }
                         @foreach (var p in publishers)
                         {
                             <tr>
                                 <td class="jy-metadata-name">@p.PublisherName</td>
-                                <td class="jy-cell-green">@p.AssociateBookPublishers.Count title(s)</td>
+                                <td class="jy-cell-green">@L.Format("AdminMetadata.TitleCount", p.AssociateBookPublishers.Count)</td>
                                 <td class="jy-metadata-actions-cell">
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditPublisherModal(@p.PublisherId, @System.Text.Json.JsonSerializer.Serialize(p.PublisherName))">
-                                        Edit
+                                        @L["Common.Edit"]
                                     </button>
                                     <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
                                             data-post="@Url.Action("DeletePublisher")"
                                             data-fields="@System.Text.Json.JsonSerializer.Serialize(new { publisherId = p.PublisherId })"
-                                            data-confirm="Delete publisher &quot;@p.PublisherName&quot;?">Delete</button>
+                                            data-confirm="@L.Format("AdminMetadata.DeletePublisherConfirm", p.PublisherName)">@L["Common.Delete"]</button>
                                 </td>
                             </tr>
                         }
@@ -151,7 +151,7 @@
             @if (publisherTotalPages > 1)
             {
                 <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
-                    <span class="jy-text-muted-xs">Page @publisherPage of @publisherTotalPages</span>
+                    <span class="jy-text-muted-xs">@L.Format("Common.PageOf", publisherPage, publisherTotalPages)</span>
                     <div class="d-flex gap-1 align-items-center">
                         @if (publisherPage > 1)
                         {
@@ -176,42 +176,42 @@
         <div class="jy-panel">
             <div class="jy-panel-header d-flex justify-content-between align-items-center">
                 <div>
-                    <div class="jy-panel-heading-title">Categories</div>
-                    <div class="jy-panel-heading-desc">@categoryTotalCount subject categories</div>
+                    <div class="jy-panel-heading-title">@L["AdminMetadata.CategoriesTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L.Format("AdminMetadata.CategoriesDesc", categoryTotalCount)</div>
                 </div>
                 <button type="button" class="jy-btn-primary jy-metadata-add-btn" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-                    + Add
+                    @L["Common.Add"]
                 </button>
             </div>
             <div class="jy-table-container">
                 <table class="jy-table jy-metadata-table">
                     <thead>
                         <tr>
-                            <th>CATEGORY</th>
-                            <th>BOOKS</th>
-                            <th>ACTIONS</th>
+                            <th>@L["AdminMetadata.ColCategory"]</th>
+                            <th>@L["AdminMetadata.ColBooks"]</th>
+                            <th>@L["AdminMetadata.ColActions"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!categories.Any())
                         {
                             <tr>
-                                <td colspan="3" class="text-muted text-center py-3">No categories found.</td>
+                                <td colspan="3" class="text-muted text-center py-3">@L["AdminMetadata.NoCategories"]</td>
                             </tr>
                         }
                         @foreach (var c in categories)
                         {
                             <tr>
                                 <td class="jy-metadata-name">@c.CategoryName</td>
-                                <td class="jy-cell-green">@c.AssociateBookCategories.Count title(s)</td>
+                                <td class="jy-cell-green">@L.Format("AdminMetadata.TitleCount", c.AssociateBookCategories.Count)</td>
                                 <td class="jy-metadata-actions-cell">
                                     <button type="button" class="btn btn-sm btn-link p-0 me-2 jy-action-link" onclick="openEditCategoryModal(@c.CategoryId, @System.Text.Json.JsonSerializer.Serialize(c.CategoryName))">
-                                        Edit
+                                        @L["Common.Edit"]
                                     </button>
                                     <button type="button" class="btn btn-sm btn-link p-0 text-danger jy-action-danger"
                                             data-post="@Url.Action("DeleteCategory")"
                                             data-fields="@System.Text.Json.JsonSerializer.Serialize(new { categoryId = c.CategoryId })"
-                                            data-confirm="Delete category &quot;@c.CategoryName&quot;?">Delete</button>
+                                            data-confirm="@L.Format("AdminMetadata.DeleteCategoryConfirm", c.CategoryName)">@L["Common.Delete"]</button>
                                 </td>
                             </tr>
                         }
@@ -221,7 +221,7 @@
             @if (categoryTotalPages > 1)
             {
                 <div class="d-flex justify-content-between align-items-center pt-3 jy-pagination jy-metadata-pagination">
-                    <span class="jy-text-muted-xs">Page @categoryPage of @categoryTotalPages</span>
+                    <span class="jy-text-muted-xs">@L.Format("Common.PageOf", categoryPage, categoryTotalPages)</span>
                     <div class="d-flex gap-1 align-items-center">
                         @if (categoryPage > 1)
                         {
@@ -251,21 +251,21 @@
                 @Html.AntiForgeryToken()
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Add Author</h5>
-                        <p class="jy-modal-subtitle">Create a new authority record for book authorship.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.AddAuthorTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.AddAuthorSub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Author Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.AuthorNameLabel"]</label>
                         <input type="text" name="name" class="form-control jy-metadata-input" placeholder="e.g. Robin Wall Kimmerer" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Add author</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["AdminMetadata.AddAuthorBtn"]</button>
                 </div>
             </form>
         </div>
@@ -281,21 +281,21 @@
                 <input type="hidden" id="editAuthorId" name="authorId" value="" />
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Edit Author</h5>
-                        <p class="jy-modal-subtitle">Update author record name across all linked titles.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.EditAuthorTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.EditAuthorSub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Author Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.AuthorNameLabel"]</label>
                         <input type="text" id="editAuthorName" name="name" class="form-control jy-metadata-input" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Save changes</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["Common.SaveChanges"]</button>
                 </div>
             </form>
         </div>
@@ -311,21 +311,21 @@
                 @Html.AntiForgeryToken()
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Add Publisher</h5>
-                        <p class="jy-modal-subtitle">Create a new publishing house record.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.AddPublisherTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.AddPublisherSub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Publisher Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.PublisherNameLabel"]</label>
                         <input type="text" name="name" class="form-control jy-metadata-input" placeholder="e.g. Penguin Books" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Add publisher</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["AdminMetadata.AddPublisherBtn"]</button>
                 </div>
             </form>
         </div>
@@ -341,21 +341,21 @@
                 <input type="hidden" id="editPublisherId" name="publisherId" value="" />
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Edit Publisher</h5>
-                        <p class="jy-modal-subtitle">Update publisher name across all linked publications.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.EditPublisherTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.EditPublisherSub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Publisher Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.PublisherNameLabel"]</label>
                         <input type="text" id="editPublisherName" name="name" class="form-control jy-metadata-input" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Save changes</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["Common.SaveChanges"]</button>
                 </div>
             </form>
         </div>
@@ -371,21 +371,21 @@
                 @Html.AntiForgeryToken()
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Add Category</h5>
-                        <p class="jy-modal-subtitle">Create a new subject classification category.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.AddCategoryTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.AddCategorySub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Category Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.CategoryNameLabel"]</label>
                         <input type="text" name="name" class="form-control jy-metadata-input" placeholder="e.g. Artificial Intelligence" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Add category</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["AdminMetadata.AddCategoryBtn"]</button>
                 </div>
             </form>
         </div>
@@ -401,21 +401,21 @@
                 <input type="hidden" id="editCategoryId" name="categoryId" value="" />
                 <div class="modal-header jy-modal-header">
                     <div>
-                        <h5 class="modal-title jy-modal-title">Edit Category</h5>
-                        <p class="jy-modal-subtitle">Update category title across all catalog taxonomy.</p>
+                        <h5 class="modal-title jy-modal-title">@L["AdminMetadata.EditCategoryTitle"]</h5>
+                        <p class="jy-modal-subtitle">@L["AdminMetadata.EditCategorySub"]</p>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                 </div>
                 <div class="modal-body jy-modal-body">
                     <div class="mb-3">
-                        <label class="form-label jy-metadata-label">Category Name *</label>
+                        <label class="form-label jy-metadata-label">@L["AdminMetadata.CategoryNameLabel"]</label>
                         <input type="text" id="editCategoryName" name="name" class="form-control jy-metadata-input" maxlength="30" required />
-                        <div class="form-text jy-metadata-hint">Maximum 30 characters.</div>
+                        <div class="form-text jy-metadata-hint">@L["AdminMetadata.Max30Hint"]</div>
                     </div>
                 </div>
                 <div class="modal-footer jy-modal-footer">
-                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="jy-btn-primary">Save changes</button>
+                    <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                    <button type="submit" class="jy-btn-primary">@L["Common.SaveChanges"]</button>
                 </div>
             </form>
         </div>

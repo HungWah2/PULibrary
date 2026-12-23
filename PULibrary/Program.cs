@@ -1,10 +1,15 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
+using PULibrary.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<LocaleStore>();
+builder.Services.AddScoped<ILocaleService, LocaleService>();
 builder.Services.AddDbContext<LibraryDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("LibraryConnection")));
 
@@ -31,6 +36,17 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseSession();
+
+app.Use(async (context, next) =>
+{
+    string normalized = LocaleStore.NormalizeCulture(context.Request.Cookies[LocaleStore.CookieName]);
+    var cultureInfo = normalized == LocaleStore.TraditionalChinese
+        ? new CultureInfo("zh-TW")
+        : new CultureInfo("en-US");
+    CultureInfo.CurrentCulture = cultureInfo;
+    CultureInfo.CurrentUICulture = cultureInfo;
+    await next();
+});
 
 app.UseAuthorization();
 

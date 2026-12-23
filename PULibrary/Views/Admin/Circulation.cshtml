@@ -1,6 +1,6 @@
 @model PULibrary.Models.CirculationDeskViewModel
 @{
-    ViewData["Title"] = "Circulation desk";
+    ViewData["Title"] = L["PageTitle.Circulation"];
 }
 
 @section Styles {
@@ -8,12 +8,12 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">DESK OPERATIONS / ISSUE & RETURN</div>
+    <div class="jy-section-label">@L["AdminCirculation.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Issue, return and renew desk.</h1>
-        <a asp-action="Loans" class="jy-btn-secondary">Loans register →</a>
+        <h1 class="jy-page-title">@L["AdminCirculation.Title"]</h1>
+        <a asp-action="Loans" class="jy-btn-secondary">@L["AdminCirculation.LoansRegister"]</a>
     </div>
-    <div class="jy-page-subtitle">Circulate physical copies to registered library readers according to role lending terms.</div>
+    <div class="jy-page-subtitle">@L["AdminCirculation.Subtitle"]</div>
 </div>
 
 <div class="row g-4">
@@ -22,34 +22,34 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Issue a book copy</div>
-                    <div class="jy-panel-heading-desc">Select an active reader and an available copy.</div>
+                    <div class="jy-panel-heading-title">@L["AdminCirculation.IssueTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L["AdminCirculation.IssueDesc"]</div>
                 </div>
             </div>
 
             <form asp-action="IssueBook" method="post" class="d-flex flex-column gap-3">
                 @Html.AntiForgeryToken()
                 <div>
-                    <label class="jy-form-label">Select Reader *</label>
+                    <label class="jy-form-label">@L["AdminCirculation.SelectReader"]</label>
                     <select name="userId" required class="form-select jy-form-control">
-                        <option value="">-- Choose reader --</option>
+                        <option value="">@L["AdminCirculation.ChooseReader"]</option>
                         @foreach (var user in Model.ActiveUsers)
                         {
                             <option value="@user.UserId">
-                                @user.Name (@user.Role?.RoleName - User @user.UserId)
+                                @L.Format("AdminCirculation.ReaderOption", user.Name, L.TranslateRole(user.Role?.RoleName), user.UserId)
                             </option>
                         }
                     </select>
                 </div>
 
                 <div>
-                    <label class="jy-form-label">Select Available Physical Copy *</label>
+                    <label class="jy-form-label">@L["AdminCirculation.SelectCopy"]</label>
                     <select name="copyId" required class="form-select jy-form-control">
-                        <option value="">-- Choose available copy --</option>
+                        <option value="">@L["AdminCirculation.ChooseCopy"]</option>
                         @foreach (var copy in Model.AvailableCopies)
                         {
                             <option value="@copy.CopyId">
-                                #@copy.CopyId: @copy.Book?.Title (@copy.ShelfLocation)
+                                @L.Format("AdminCirculation.CopyOption", copy.CopyId, copy.Book?.Title, copy.ShelfLocation)
                             </option>
                         }
                     </select>
@@ -57,10 +57,10 @@
 
                 <div class="jy-tip-box jy-circ-tip">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                    <span>Borrower's policy governs loan duration and max active loans automatically.</span>
+                    <span>@L["AdminCirculation.PolicyTip"]</span>
                 </div>
 
-                <button type="submit" class="jy-btn-primary justify-content-center">Issue Copy to Reader →</button>
+                <button type="submit" class="jy-btn-primary justify-content-center">@L["AdminCirculation.IssueButton"]</button>
             </form>
         </div>
 
@@ -68,8 +68,8 @@
         <div class="jy-panel mt-4">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Holds ready for pickup</div>
-                    <div class="jy-panel-heading-desc">@Model.FulfilledReservations.Count reserved copies on hold shelf</div>
+                    <div class="jy-panel-heading-title">@L["AdminCirculation.HoldsTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L.Format("AdminCirculation.HoldsDesc", Model.FulfilledReservations.Count)</div>
                 </div>
             </div>
 
@@ -82,14 +82,14 @@
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
                                     <div class="jy-cell-title-dark">@res.User?.Name</div>
-                                    <div class="jy-cell-sub">Reader #@res.UserId · @res.Book?.Title</div>
+                                    <div class="jy-cell-sub">@L.Format("AdminCirculation.HoldMeta", res.UserId, res.Book?.Title)</div>
                                 </div>
-                                <span class="jy-badge jy-badge-available">Copy #@res.FulfilledCopyId</span>
+                                <span class="jy-badge jy-badge-available">@L.Format("AdminCirculation.HoldCopyBadge", res.FulfilledCopyId)</span>
                             </div>
                             <button type="button" class="jy-btn-primary w-100 justify-content-center jy-hold-checkout-btn"
                                     data-post="@Url.Action("CheckOutReservation")"
                                     data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId })">
-                                Check out hold to reader →
+                                @L["AdminCirculation.CheckoutHold"]
                             </button>
                         </div>
                     }
@@ -98,7 +98,7 @@
             else
             {
                 <div class="jy-hold-empty">
-                    No held copies awaiting pickup right now.
+                    @L["AdminCirculation.NoHolds"]
                 </div>
             }
         </div>
@@ -109,8 +109,8 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Currently issued loans</div>
-                    <div class="jy-panel-heading-desc">@Model.ActiveLoans.Count active loans awaiting return</div>
+                    <div class="jy-panel-heading-title">@L["AdminCirculation.ActiveTitle"]</div>
+                    <div class="jy-panel-heading-desc">@L.Format("AdminCirculation.ActiveDesc", Model.ActiveLoans.Count)</div>
                 </div>
             </div>
 
@@ -118,10 +118,10 @@
                 <table class="jy-table jy-circ-loans-table">
                     <thead>
                         <tr>
-                            <th>BOOK & COPY</th>
-                            <th>BORROWER</th>
-                            <th>DUE AT</th>
-                            <th>ACTION</th>
+                            <th>@L["AdminCirculation.ColBookCopy"]</th>
+                            <th>@L["AdminCirculation.ColBorrower"]</th>
+                            <th>@L["AdminCirculation.ColDueAt"]</th>
+                            <th>@L["AdminCirculation.ColAction"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,11 +132,11 @@
                                 <tr>
                                     <td>
                                         <div class="jy-cell-title">@loan.Copy?.Book?.Title</div>
-                                        <div class="jy-cell-sub">Copy #@loan.CopyId · Loan #@loan.LoanId</div>
+                                        <div class="jy-cell-sub">@L.Format("AdminCirculation.CopyLoanMeta", loan.CopyId, loan.LoanId)</div>
                                     </td>
                                     <td>
                                         <div class="jy-cell-title-dark">@loan.User?.Name</div>
-                                        <div class="jy-cell-sub">User @loan.UserId</div>
+                                        <div class="jy-cell-sub">@L.Format("AdminCirculation.UserId", loan.UserId)</div>
                                     </td>
                                     <td>
                                         <div class="jy-circ-due @(loan.IsOverdue ? "jy-cell-danger" : "")">
@@ -144,17 +144,17 @@
                                         </div>
                                         @if (loan.IsOverdue)
                                         {
-                                            <span class="jy-badge jy-badge-overdue jy-circ-overdue-pill">Overdue</span>
+                                            <span class="jy-badge jy-badge-overdue jy-circ-overdue-pill">@L["Status.Overdue"]</span>
                                         }
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
                                             <button type="button" class="jy-btn-primary jy-btn-xs"
                                                     data-post="@Url.Action("ReturnLoan")"
-                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Return</button>
+                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">@L["AdminCirculation.Return"]</button>
                                             <button type="button" class="jy-btn-secondary jy-btn-xs"
                                                     data-post="@Url.Action("RenewLoan")"
-                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Renew</button>
+                                                    data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">@L["AdminCirculation.Renew"]</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -163,7 +163,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No active loans right now.</td>
+                                <td colspan="4" class="text-center text-muted py-4">@L["AdminCirculation.NoActiveLoans"]</td>
                             </tr>
                         }
                     </tbody>

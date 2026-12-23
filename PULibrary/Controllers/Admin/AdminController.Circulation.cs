@@ -107,19 +107,19 @@ public partial class AdminController : Controller
             || res.FulfilledCopy.Status != "Reserved"
             || (res.Status != "READY" && res.Status != "FULFILLED"))
         {
-            TempData["ErrorMessage"] = "Held reservation not found or already checked out.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.HoldNotFound"];
             return RedirectToAction(nameof(Circulation));
         }
 
         if (res.User.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Cannot check out hold because the reader account is suspended.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.HoldSuspended"];
             return RedirectToAction(nameof(Circulation));
         }
 
         if (res.FulfilledCopy.CopyCondition == "Damaged")
         {
-            TempData["ErrorMessage"] = "Cannot check out a damaged copy while it is in repair.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.HoldDamaged"];
             return RedirectToAction(nameof(Circulation));
         }
 
@@ -127,14 +127,14 @@ public partial class AdminController : Controller
         var activeLoansCount = res.User.Loans.Count(l => l.ReturnedAt == null);
         if (policy != null && activeLoansCount >= policy.MaxLoans)
         {
-            TempData["ErrorMessage"] = $"Reader has reached their maximum borrowing limit of {policy.MaxLoans} books.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Circ.MaxLoans", policy.MaxLoans);
             return RedirectToAction(nameof(Circulation));
         }
 
         bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == res.FulfilledCopy.CopyId && l.ReturnedAt == null);
         if (copyHasActiveLoan)
         {
-            TempData["ErrorMessage"] = "This copy already has an active loan record.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.CopyHasActiveLoan"];
             return RedirectToAction(nameof(Circulation));
         }
 
@@ -158,7 +158,7 @@ public partial class AdminController : Controller
         _context.Loans.Add(loan);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Reserved copy #{loan.CopyId} checked out to {res.User.Name}! Due date: {loan.DueAt:dd MMM yyyy}.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Circ.HoldCheckedOut", loan.CopyId, res.User.Name, loan.DueAt.ToString("dd MMM yyyy"));
         return RedirectToAction(nameof(Circulation));
     }
 
@@ -174,7 +174,7 @@ public partial class AdminController : Controller
 
         if (user == null || user.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Reader not found or account is suspended.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.ReaderNotFoundOrSuspended"];
             return RedirectToAction(nameof(Circulation));
         }
 
@@ -182,27 +182,27 @@ public partial class AdminController : Controller
         var activeLoansCount = user.Loans.Count(l => l.ReturnedAt == null);
         if (policy != null && activeLoansCount >= policy.MaxLoans)
         {
-            TempData["ErrorMessage"] = $"Reader has reached their maximum borrowing limit of {policy.MaxLoans} books.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Circ.MaxLoans", policy.MaxLoans);
             return RedirectToAction(nameof(Circulation));
         }
 
         var copy = await _context.BookCopies.FindAsync(copyId);
         if (copy == null || copy.Status != "Available")
         {
-            TempData["ErrorMessage"] = "Selected copy is not available for loan.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.CopyUnavailable"];
             return RedirectToAction(nameof(Circulation));
         }
 
         if (copy.CopyCondition == "Damaged")
         {
-            TempData["ErrorMessage"] = "Cannot issue a damaged copy while it is in repair.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.CopyDamaged"];
             return RedirectToAction(nameof(Circulation));
         }
 
         bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == copyId && l.ReturnedAt == null);
         if (copyHasActiveLoan)
         {
-            TempData["ErrorMessage"] = "Selected copy already has an active loan record.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.SelectedCopyHasLoan"];
             return RedirectToAction(nameof(Circulation));
         }
 
@@ -222,7 +222,7 @@ public partial class AdminController : Controller
         _context.Loans.Add(loan);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Loan {loan.LoanId} successfully created for {user.Name}! Due date: {loan.DueAt:dd MMM yyyy}.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Circ.LoanCreated", loan.LoanId, user.Name, loan.DueAt.ToString("dd MMM yyyy"));
         return RedirectToAction(nameof(Circulation));
     }
 
@@ -237,13 +237,13 @@ public partial class AdminController : Controller
 
         if (loan == null)
         {
-            TempData["ErrorMessage"] = "Loan not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.LoanNotFound"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
         if (loan.ReturnedAt != null)
         {
-            TempData["ErrorMessage"] = $"Loan #{loanId} has already been returned.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Circ.AlreadyReturned", loanId);
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
@@ -255,7 +255,7 @@ public partial class AdminController : Controller
         }
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Loan {loanId} successfully marked as returned!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Circ.Returned", loanId);
 
         return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
     }
@@ -271,19 +271,19 @@ public partial class AdminController : Controller
 
         if (loan == null)
         {
-            TempData["ErrorMessage"] = "Loan not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.LoanNotFound"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
         if (loan.ReturnedAt != null)
         {
-            TempData["ErrorMessage"] = $"Cannot renew loan #{loanId} because it has already been returned.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Circ.RenewAlreadyReturned", loanId);
             return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
         if (loan.User == null || loan.User.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Cannot renew loan because the reader account is suspended or missing.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.RenewSuspended"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
@@ -291,7 +291,7 @@ public partial class AdminController : Controller
         var maxRenewals = policy?.MaxRenewals ?? 1;
         if (loan.RenewalCount >= maxRenewals)
         {
-            TempData["ErrorMessage"] = $"Cannot renew: Maximum renewals ({maxRenewals}) reached for this reader's role.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Circ.RenewLimit", maxRenewals);
             return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
         }
 
@@ -300,7 +300,7 @@ public partial class AdminController : Controller
         loan.DueAt = loan.DueAt.AddDays(extensionDays);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Loan {loanId} renewed! New due date: {loan.DueAt:dd MMM yyyy}. Renewal count: {loan.RenewalCount}/{maxRenewals}.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Circ.Renewed", loanId, loan.DueAt.ToString("dd MMM yyyy"), loan.RenewalCount, maxRenewals);
         return RedirectToLocalOrDefault(returnUrl, nameof(Circulation));
     }
 
@@ -333,19 +333,19 @@ public partial class AdminController : Controller
 
         if (res == null)
         {
-            TempData["ErrorMessage"] = "Reservation not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.ReservationNotFound"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
         if (res.Status != "PENDING")
         {
-            TempData["ErrorMessage"] = "Only pending reservations can be fulfilled.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.FulfillOnlyPending"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
         if (res.User == null || res.User.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Cannot fulfill reservation for a suspended or missing reader.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.FulfillSuspended"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
@@ -355,13 +355,13 @@ public partial class AdminController : Controller
             copy = await _context.BookCopies.FindAsync(copyId.Value);
             if (copy == null || copy.BookId != res.BookId || copy.Status != "Available" || copy.CopyCondition == "Damaged")
             {
-                TempData["ErrorMessage"] = "Selected copy is not valid, available, or undamaged for this book.";
+                TempData["ErrorMessage"] = _locale["Msg.Circ.FulfillInvalidCopy"];
                 return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
             }
             bool copyHasActiveLoan = await _context.Loans.AnyAsync(l => l.CopyId == copy.CopyId && l.ReturnedAt == null);
             if (copyHasActiveLoan)
             {
-                TempData["ErrorMessage"] = "Selected copy already has an active loan record.";
+                TempData["ErrorMessage"] = _locale["Msg.Circ.SelectedCopyHasLoan"];
                 return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
             }
         }
@@ -376,7 +376,7 @@ public partial class AdminController : Controller
 
         if (copy == null)
         {
-            TempData["ErrorMessage"] = "No available copy found to fulfill this reservation.";
+            TempData["ErrorMessage"] = _locale["Msg.Circ.FulfillNoCopy"];
             return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
         }
 
@@ -385,7 +385,7 @@ public partial class AdminController : Controller
         copy.Status = "Reserved";
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Reservation {reservationId} fulfilled with Copy {copy.CopyId}!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Circ.Fulfilled", reservationId, copy.CopyId);
 
         return RedirectToLocalOrDefault(returnUrl, nameof(Dashboard));
     }

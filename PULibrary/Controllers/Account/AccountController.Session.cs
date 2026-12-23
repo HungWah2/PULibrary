@@ -26,7 +26,7 @@ public partial class AccountController : Controller
 
         if (user.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Cannot quick-switch to a suspended account.";
+            TempData["ErrorMessage"] = _locale["Msg.Auth.QuickSwitchSuspended"];
             return RedirectToAction(nameof(SignIn));
         }
 

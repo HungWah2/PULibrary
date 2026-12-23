@@ -1,6 +1,6 @@
 @{
     Layout = "_AuthLayout";
-    ViewData["Title"] = "Register - JingYi Public Library";
+    ViewData["Title"] = L["PageTitle.Register"];
 }
 
 @section Styles {
@@ -8,134 +8,134 @@
 }
 
 <div class="jy-auth-container">
-        <!-- Left Hero Section (matching JingYi design tokens) -->
-        <div class="jy-auth-left">
-            <div class="jy-auth-left-inner">
-                <!-- Brand -->
-                <div class="d-flex align-items-center gap-3">
-                    <div class="jy-brand-logo jy-auth-logo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fffdf8" stroke-width="2">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                        </svg>
-                    </div>
-                    <div class="jy-brand-wordmark">
-                        <span class="jy-title">JingYi</span>
-                        <span class="jy-sub">PUBLIC LIBRARY</span>
-                    </div>
+    <!-- Left Hero Section (matching JingYi design tokens) -->
+    <div class="jy-auth-left">
+        <div class="jy-auth-left-inner">
+            <!-- Brand -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="jy-brand-logo jy-auth-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fffdf8" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
                 </div>
-
-                <!-- Welcome Editorial -->
-                <div>
-                    <div class="jy-auth-kicker">JOIN THE COMMUNITY</div>
-                    <div class="jy-editorial-title">
-                        Read broadly.<br />
-                        Discover deeply.<br />
-                        Belong to JingYi.
-                    </div>
-                    <div class="jy-editorial-rule"></div>
-                    <p class="jy-auth-lead">
-                        Create your library card to borrow physical copies, place reservations on sought-after titles, and keep track of your reading journey.
-                    </p>
-                </div>
-
-                <div class="jy-auth-left-footer">
-                    JINGYI PUBLIC LIBRARY &nbsp; / &nbsp; READER REGISTRATION
+                <div class="jy-brand-wordmark">
+                    <span class="jy-title">@L["Brand.Title"]</span>
+                    <span class="jy-sub">@L["Brand.Subtitle"]</span>
                 </div>
             </div>
-        </div>
 
-        <!-- Right Form Section -->
-        <div class="jy-auth-right">
-            <div class="jy-auth-right-inner">
-                <!-- Header badge -->
-                <div class="d-flex align-items-center gap-2 jy-auth-header-badge">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <span>READER CARD MEMBERSHIP &amp; ACCESS</span>
+            <!-- Welcome Editorial -->
+            <div>
+                <div class="jy-auth-kicker">@L["Auth.Register.Kicker"]</div>
+                <div class="jy-editorial-title">
+                    @L["Auth.Register.EditorialLine1"]<br />
+                    @L["Auth.Register.EditorialLine2"]<br />
+                    @L["Auth.Register.EditorialLine3"]
                 </div>
+                <div class="jy-editorial-rule"></div>
+                <p class="jy-auth-lead">
+                    @L["Auth.Register.Lead"]
+                </p>
+            </div>
 
-                <!-- Form block -->
-                <div class="jy-auth-form-card">
-                    <h1 class="jy-auth-heading">Join JingYi Library</h1>
-                    <p class="jy-auth-subtitle">Create your reader card to begin borrowing books.</p>
-
-                    @if (!ViewData.ModelState.IsValid)
-                    {
-                        <div class="jy-auth-error">
-                            <div class="jy-auth-error-title">Registration could not be completed.</div>
-                            <div class="jy-auth-error-body">
-                                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                                {
-                                    <div>@err.ErrorMessage</div>
-                                }
-                            </div>
-                        </div>
-                    }
-
-                    <form asp-action="Register" method="post" class="d-flex flex-column gap-3">
-                        @Html.AntiForgeryToken()
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Full name <span class="text-danger">*</span></label>
-                                <input type="text" name="name" value="@ViewBag.Name" required maxlength="30" class="form-control jy-form-control" placeholder="Enter full name" />
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Username <span class="text-danger">*</span></label>
-                                <input type="text" name="username" value="@ViewBag.Username" required maxlength="20" class="form-control jy-form-control" placeholder="Enter username" />
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Email address <span class="text-danger">*</span></label>
-                                <input type="email" name="email" value="@ViewBag.Email" required maxlength="100" class="form-control jy-form-control" placeholder="Enter email address" />
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Phone number <span class="text-danger">*</span></label>
-                                <input type="tel" name="phone" value="@ViewBag.Phone" required maxlength="10" class="form-control jy-form-control" placeholder="10-digit number" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="jy-form-label">Reader card membership</label>
-                            <div class="p-3 jy-membership-card">
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div>
-                                        <div class="jy-membership-title">Standard Reader Membership (Member)</div>
-                                        <div class="jy-membership-desc">Standard borrowing privileges. Staff can upgrade privileges to Researcher upon verification.</div>
-                                    </div>
-                                    <span class="jy-badge jy-badge-available">Default</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Password <span class="text-danger">*</span></label>
-                                <input type="password" name="password" required class="form-control jy-form-control" placeholder="Enter password" />
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label class="jy-form-label">Confirm password <span class="text-danger">*</span></label>
-                                <input type="password" name="confirmPassword" required class="form-control jy-form-control" placeholder="Re-enter password" />
-                            </div>
-                        </div>
-
-                        <div class="d-flex align-items-center justify-content-between mt-3 pt-2">
-                            <a asp-action="SignIn" class="jy-btn-outline">
-                                ← Back to Sign in
-                            </a>
-                            <button type="submit" class="jy-btn-primary jy-auth-submit">Register reader card →</button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Footer -->
-                <div class="jy-auth-footer">
-                    Authorized readers only. Reader information is private and protected.
-                </div>
+            <div class="jy-auth-left-footer">
+                @L["Auth.Register.LeftFooter"]
             </div>
         </div>
     </div>
+
+    <!-- Right Form Section -->
+    <div class="jy-auth-right">
+        <div class="jy-auth-right-inner">
+            <!-- Header badge -->
+            <div class="d-flex align-items-center gap-2 jy-auth-header-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>@L["Auth.Register.HeaderBadge"]</span>
+            </div>
+
+            <!-- Form block -->
+            <div class="jy-auth-form-card">
+                <h1 class="jy-auth-heading">@L["Auth.Register.Heading"]</h1>
+                <p class="jy-auth-subtitle">@L["Auth.Register.Subtitle"]</p>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="jy-auth-error">
+                        <div class="jy-auth-error-title">@L["Auth.Register.ErrorTitle"]</div>
+                        <div class="jy-auth-error-body">
+                            @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <div>@err.ErrorMessage</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <form asp-action="Register" method="post" class="d-flex flex-column gap-3">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.FullNameLabel"] <span class="text-danger">*</span></label>
+                            <input type="text" name="name" value="@ViewBag.Name" required maxlength="30" class="form-control jy-form-control" placeholder="@L["Auth.Register.FullNamePlaceholder"]" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.UsernameLabel"] <span class="text-danger">*</span></label>
+                            <input type="text" name="username" value="@ViewBag.Username" required maxlength="20" class="form-control jy-form-control" placeholder="@L["Auth.Register.UsernamePlaceholder"]" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.EmailLabel"] <span class="text-danger">*</span></label>
+                            <input type="email" name="email" value="@ViewBag.Email" required maxlength="100" class="form-control jy-form-control" placeholder="@L["Auth.Register.EmailPlaceholder"]" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.PhoneLabel"] <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone" value="@ViewBag.Phone" required maxlength="10" class="form-control jy-form-control" placeholder="@L["Auth.Register.PhonePlaceholder"]" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="jy-form-label">@L["Auth.Register.MembershipLabel"]</label>
+                        <div class="p-3 jy-membership-card">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="jy-membership-title">@L["Auth.Register.MembershipTitle"]</div>
+                                    <div class="jy-membership-desc">@L["Auth.Register.MembershipDesc"]</div>
+                                </div>
+                                <span class="jy-badge jy-badge-available">@L["Auth.Register.DefaultBadge"]</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.PasswordLabel"] <span class="text-danger">*</span></label>
+                            <input type="password" name="password" required class="form-control jy-form-control" placeholder="@L["Auth.Register.PasswordPlaceholder"]" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="jy-form-label">@L["Auth.Register.ConfirmPasswordLabel"] <span class="text-danger">*</span></label>
+                            <input type="password" name="confirmPassword" required class="form-control jy-form-control" placeholder="@L["Auth.Register.ConfirmPasswordPlaceholder"]" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mt-3 pt-2">
+                        <a asp-action="SignIn" class="jy-btn-outline">
+                            @L["Auth.Register.BackToSignIn"]
+                        </a>
+                        <button type="submit" class="jy-btn-primary jy-auth-submit">@L["Auth.Register.Submit"]</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div class="jy-auth-footer">
+                @L["Auth.Register.Footer"]
+            </div>
+        </div>
+    </div>
+</div>

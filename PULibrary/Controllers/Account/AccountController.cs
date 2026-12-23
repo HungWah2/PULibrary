@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
@@ -10,11 +10,13 @@ public partial class AccountController : Controller
 {
     private readonly LibraryDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly ILocaleService _locale;
 
-    public AccountController(LibraryDbContext context, IWebHostEnvironment env)
+    public AccountController(LibraryDbContext context, IWebHostEnvironment env, ILocaleService? locale = null)
     {
         _context = context;
         _env = env;
+        _locale = locale ?? LocaleService.DefaultEnglish;
     }
 
 

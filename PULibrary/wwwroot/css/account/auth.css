@@ -252,4 +252,24 @@
     .jy-auth-right-inner {
         max-width: 100%;
     }
+
+    .jy-auth-lang-bar {
+        top: 14px;
+        right: 14px;
+    }
 }
+
+.jy-auth-lang-bar {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1050;
+}
+
+.jy-auth-lang-bar .jy-lang-switcher {
+    background-color: rgba(255, 253, 248, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(27, 62, 48, 0.12);
+}
+

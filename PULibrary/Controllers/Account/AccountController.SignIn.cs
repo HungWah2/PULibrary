@@ -37,7 +37,7 @@ public partial class AccountController : Controller
 
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
         {
-            ModelState.AddModelError("", "Please enter both username and password.");
+            ModelState.AddModelError("", _locale["Msg.Auth.EnterBoth"]);
             await PopulateQuickUsersIfDevelopment();
             return View();
         }
@@ -50,7 +50,7 @@ public partial class AccountController : Controller
         // Security check 1: Check account existence & Active status
         if (user == null || user.Status != "Active")
         {
-            ModelState.AddModelError("", "We couldn't sign you in. Check your username and password, then try again.");
+            ModelState.AddModelError("", _locale["Msg.Auth.InvalidCreds"]);
             await PopulateQuickUsersIfDevelopment();
             return View();
         }
@@ -58,7 +58,7 @@ public partial class AccountController : Controller
         // Security check 2: Verify password using BCrypt (or legacy compatibility)
         if (!PasswordHelper.VerifyPassword(password, user.PasswordHash, out bool needsRehash))
         {
-            ModelState.AddModelError("", "We couldn't sign you in. Check your username and password, then try again.");
+            ModelState.AddModelError("", _locale["Msg.Auth.InvalidCreds"]);
             await PopulateQuickUsersIfDevelopment();
             return View();
         }

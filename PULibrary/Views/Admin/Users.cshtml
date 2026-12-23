@@ -1,6 +1,6 @@
 @model List<PULibrary.Models.User>
 @{
-    ViewData["Title"] = "Users";
+    ViewData["Title"] = L["PageTitle.Users"];
 }
 
 @section Styles {
@@ -8,19 +8,19 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">MEMBERSHIP / ACCOUNTS</div>
+    <div class="jy-section-label">@L["AdminUsers.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Users and role assignments.</h1>
-        <a asp-action="Policies" class="jy-btn-secondary">Borrowing policies →</a>
+        <h1 class="jy-page-title">@L["AdminUsers.Title"]</h1>
+        <a asp-action="Policies" class="jy-btn-secondary">@L["AdminUsers.PoliciesLink"]</a>
     </div>
-    <div class="jy-page-subtitle">Registered readers and library staff, role assignments and active borrow balances.</div>
+    <div class="jy-page-subtitle">@L["AdminUsers.Subtitle"]</div>
 </div>
 
 <div class="jy-panel">
     <div class="jy-panel-header">
         <div>
-            <div class="jy-panel-heading-title">Registered readers and staff</div>
-            <div class="jy-panel-heading-desc">@Model.Count user accounts enrolled</div>
+            <div class="jy-panel-heading-title">@L["AdminUsers.PanelTitle"]</div>
+            <div class="jy-panel-heading-desc">@L.Format("AdminUsers.PanelDesc", Model.Count)</div>
         </div>
     </div>
 
@@ -28,13 +28,13 @@
         <table class="jy-table jy-users-table">
             <thead>
                 <tr>
-                    <th>USER ID</th>
-                    <th>NAME & USERNAME</th>
-                    <th>ROLE</th>
-                    <th>CONTACT</th>
-                    <th>ACTIVE LOANS</th>
-                    <th>STATUS</th>
-                    <th>ACTION</th>
+                    <th>@L["AdminUsers.ColUserId"]</th>
+                    <th>@L["AdminUsers.ColNameUsername"]</th>
+                    <th>@L["AdminUsers.ColRole"]</th>
+                    <th>@L["AdminUsers.ColContact"]</th>
+                    <th>@L["AdminUsers.ColActiveLoans"]</th>
+                    <th>@L["AdminUsers.ColStatus"]</th>
+                    <th>@L["AdminUsers.ColAction"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,35 +54,35 @@
                             <div class="jy-cell-sub">@@@user.Username</div>
                         </td>
                         <td>
-                            <div class="jy-cell-title">@user.Role?.RoleName</div>
+                            <div class="jy-cell-title">@L.TranslateRole(user.Role?.RoleName)</div>
                         </td>
                         <td>
                             <div class="jy-user-email">@user.Email</div>
-                            <div class="jy-cell-sub">Phone: @user.Phone</div>
+                            <div class="jy-cell-sub">@L.Format("AdminUsers.PhoneLabel", user.Phone)</div>
                         </td>
                         <td>
                             <span class="jy-user-loan-count @(activeCount >= maxLoans ? "jy-cell-danger" : "")">
                                 @activeCount / @maxLoans
                             </span>
-                            <span class="jy-cell-sub-sm">allowed</span>
+                            <span class="jy-cell-sub-sm">@L["AdminUsers.Allowed"]</span>
                         </td>
                         <td>
                             @if (user.Status == "Active")
                             {
                                 <span class="jy-badge jy-badge-available">
-                                    <span class="jy-badge-dot"></span> Active
+                                    <span class="jy-badge-dot"></span> @L["Status.Active"]
                                 </span>
                             }
                             else
                             {
                                 <span class="jy-badge jy-badge-overdue">
-                                    <span class="jy-badge-dot"></span> Suspended
+                                    <span class="jy-badge-dot"></span> @L["Status.Suspended"]
                                 </span>
                             }
                         </td>
                         <td>
                             <button type="button" class="jy-btn-secondary jy-user-edit-btn" data-bs-toggle="modal" data-bs-target="#editUserModal-@user.UserId">
-                                Edit ✎
+                                @L["Common.EditIcon"]
                             </button>
 
                             <!-- Edit Modal for this User -->
@@ -92,52 +92,52 @@
                                         <div class="modal-header jy-modal-header jy-user-modal-header">
                                             <div>
                                                 <h5 class="modal-title jy-modal-title jy-user-modal-title">
-                                                    Edit Account: @user.Name
+                                                    @L.Format("AdminUsers.EditModalTitle", user.Name)
                                                 </h5>
-                                                <div class="jy-cell-sub">User #@user.UserId · @@@user.Username</div>
+                                                <div class="jy-cell-sub">@L.Format("AdminUsers.EditModalSub", user.UserId, user.Username)</div>
                                             </div>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Common.Close"]"></button>
                                         </div>
                                         <form asp-action="UpdateUser" method="post">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="userId" value="@user.UserId" />
                                             <div class="modal-body d-flex flex-column gap-3 jy-user-modal-body">
                                                 <div>
-                                                    <label class="jy-form-label jy-user-modal-label">Full name *</label>
+                                                    <label class="jy-form-label jy-user-modal-label">@L["AdminUsers.NameLabel"]</label>
                                                     <input type="text" name="name" value="@user.Name" required maxlength="30" class="form-control jy-form-control" />
                                                 </div>
                                                 <div class="row g-2">
                                                     <div class="col-md-7">
-                                                        <label class="jy-form-label jy-user-modal-label">Email address *</label>
+                                                        <label class="jy-form-label jy-user-modal-label">@L["AdminUsers.EmailLabel"]</label>
                                                         <input type="email" name="email" value="@user.Email" required maxlength="100" class="form-control jy-form-control" />
                                                     </div>
                                                     <div class="col-md-5">
-                                                        <label class="jy-form-label jy-user-modal-label">Phone number *</label>
+                                                        <label class="jy-form-label jy-user-modal-label">@L["AdminUsers.PhoneFieldLabel"]</label>
                                                         <input type="tel" name="phone" value="@user.Phone" required maxlength="10" class="form-control jy-form-control" />
                                                     </div>
                                                 </div>
                                                 <div class="row g-2">
                                                     <div class="col-md-6">
-                                                        <label class="jy-form-label jy-user-modal-label">Account status</label>
+                                                        <label class="jy-form-label jy-user-modal-label">@L["AdminUsers.StatusLabel"]</label>
                                                         <select name="status" class="form-select jy-form-control">
-                                                            <option value="Active" selected="@(user.Status == "Active")">Active</option>
-                                                            <option value="Suspend" selected="@(user.Status != "Active")">Suspended</option>
+                                                            <option value="Active" selected="@(user.Status == "Active")">@L["Status.Active"]</option>
+                                                            <option value="Suspend" selected="@(user.Status != "Active")">@L["Status.Suspended"]</option>
                                                         </select>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <label class="jy-form-label jy-user-modal-label">Assigned role</label>
+                                                        <label class="jy-form-label jy-user-modal-label">@L["AdminUsers.RoleLabel"]</label>
                                                         <select name="roleId" class="form-select jy-form-control">
                                                             @foreach (var r in allRoles)
                                                             {
-                                                                <option value="@r.RoleId" selected="@(user.RoleId == r.RoleId)">@r.RoleName</option>
+                                                                <option value="@r.RoleId" selected="@(user.RoleId == r.RoleId)">@L.TranslateRole(r.RoleName)</option>
                                                             }
                                                         </select>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="modal-footer jy-modal-footer jy-user-modal-footer">
-                                                <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                <button type="submit" class="jy-btn-primary">Save changes</button>
+                                                <button type="button" class="jy-btn-secondary" data-bs-dismiss="modal">@L["Common.Cancel"]</button>
+                                                <button type="submit" class="jy-btn-primary">@L["Common.SaveChanges"]</button>
                                             </div>
                                         </form>
                                     </div>

@@ -2,16 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
+using PULibrary.Services;
 
 namespace PULibrary.Controllers;
 
 public partial class AdminController : Controller
 {
     private readonly LibraryDbContext _context;
+    private readonly ILocaleService _locale;
 
-    public AdminController(LibraryDbContext context)
+    public AdminController(LibraryDbContext context, ILocaleService? locale = null)
     {
         _context = context;
+        _locale = locale ?? LocaleService.DefaultEnglish;
     }
 
     private static readonly HashSet<string> ValidCopyConditions = new(StringComparer.Ordinal)
@@ -34,14 +37,14 @@ public partial class AdminController : Controller
         {
             var request = context.HttpContext.Request;
             string returnUrl = $"{request.Path}{request.QueryString}";
-            TempData["ErrorMessage"] = "Please sign in with a staff account to access the Librarian Workspace.";
+            TempData["ErrorMessage"] = _locale["Msg.Admin.SignInRequired"];
             context.Result = new RedirectToActionResult("SignIn", "Account", new { returnUrl });
             return;
         }
 
         if (roleId.Value < 3)
         {
-            TempData["ErrorMessage"] = "Access restricted: The Librarian Workspace is reserved for staff members.";
+            TempData["ErrorMessage"] = _locale["Msg.Admin.StaffOnly"];
             context.Result = new RedirectToActionResult("Index", "Catalog", null);
         }
     }

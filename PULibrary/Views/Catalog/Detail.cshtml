@@ -14,12 +14,12 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">COLLECTION / BOOK @Model.BookId</div>
+    <div class="jy-section-label">@L.Format("Catalog.Detail.SectionLabel", Model.BookId)</div>
     <div class="jy-title-row">
         <h1 class="jy-page-title">@Model.Title</h1>
-        <a asp-action="Index" class="jy-btn-secondary">← Back to catalog</a>
+        <a asp-action="Index" class="jy-btn-secondary">@L["Catalog.Detail.BackToCatalog"]</a>
     </div>
-    <div class="jy-page-subtitle">Bibliographic record &amp; physical copies in circulation.</div>
+    <div class="jy-page-subtitle">@L["Catalog.Detail.Subtitle"]</div>
 </div>
 
 <!-- Bibliographic record card (matching Figma node 1:2705) -->
@@ -32,49 +32,49 @@
             </div>
             <div class="jy-cover-rule"></div>
             <div class="jy-detail-cover-author">
-                @(authors.Any() ? string.Join(" · ", authors) : "JingYi Library")
+                @(authors.Any() ? string.Join(" · ", authors) : L["Brand.FullName"])
             </div>
         </div>
 
         <!-- Book information -->
         <div class="d-flex flex-column gap-3 jy-detail-info">
             <h2 class="jy-detail-tagline">
-                A companion for the curious.
+                @L["Catalog.Detail.Tagline"]
             </h2>
 
             <div class="d-flex gap-4 flex-wrap">
                 <div>
-                    <div class="jy-inv-label">BOOK ID</div>
+                    <div class="jy-inv-label">@L["Catalog.Detail.BookId"]</div>
                     <div class="jy-detail-meta-val">@Model.BookId</div>
                 </div>
                 <div>
-                    <div class="jy-inv-label">ISBN</div>
+                    <div class="jy-inv-label">@L["Catalog.Detail.Isbn"]</div>
                     <div class="jy-detail-meta-val">@(Model.Isbn ?? "N/A")</div>
                 </div>
                 <div>
-                    <div class="jy-inv-label">LANGUAGE / EDITION</div>
-                    <div class="jy-detail-meta-val">@Model.Language · Edition @Model.Edition</div>
+                    <div class="jy-inv-label">@L["Catalog.Detail.LanguageEdition"]</div>
+                    <div class="jy-detail-meta-val">@L.Format("Catalog.Detail.LanguageEditionValue", L.TranslateBookLanguage(Model.Language), Model.Edition)</div>
                 </div>
             </div>
 
             <div>
-                <div class="jy-inv-label">AUTHORS · MULTIPLE LINKED RECORDS</div>
+                <div class="jy-inv-label">@L["Catalog.Detail.AuthorsLabel"]</div>
                 <div class="jy-detail-authors">
-                    @(authors.Any() ? string.Join(" · ", authors) : "No authors specified") ↗
+                    @(authors.Any() ? string.Join(" · ", authors) : L["Catalog.Detail.NoAuthors"]) ↗
                 </div>
             </div>
 
             <div>
-                <div class="jy-inv-label">PUBLISHERS · MULTIPLE LINKED RECORDS</div>
+                <div class="jy-inv-label">@L["Catalog.Detail.PublishersLabel"]</div>
                 <div class="jy-cell-primary">
-                    @(publishers.Any() ? string.Join(" · ", publishers) : "No publishers specified") ↗
+                    @(publishers.Any() ? string.Join(" · ", publishers) : L["Catalog.Detail.NoPublishers"]) ↗
                 </div>
             </div>
 
             <div>
-                <div class="jy-inv-label">CATEGORIES</div>
+                <div class="jy-inv-label">@L["Catalog.Detail.CategoriesLabel"]</div>
                 <div class="jy-cell-primary">
-                    @(categories.Any() ? string.Join(" · ", categories) : "General") ↗
+                    @(categories.Any() ? string.Join(" · ", categories) : L["Common.General"]) ↗
                 </div>
             </div>
 
@@ -86,7 +86,7 @@
             }
 
             <div class="jy-cell-sub">
-                Published @(Model.PublishedDate?.ToString("dd MMM yyyy") ?? "2024") · Cover reference: @(Model.CoverImage ?? "/covers/default.jpg")
+                @L.Format("Catalog.Detail.PublishedNote", Model.PublishedDate?.ToString("dd MMM yyyy") ?? "2024", Model.CoverImage ?? "/covers/default.jpg")
             </div>
         </div>
 
@@ -94,27 +94,27 @@
         <div class="d-flex flex-column gap-3 jy-detail-availability">
             <div>
                 <span class="jy-badge @(availableCopies > 0 ? "jy-badge-available" : "jy-badge-waiting")">
-                    <span class="jy-badge-dot"></span> @(availableCopies > 0 ? "Available" : "Checked Out")
+                    <span class="jy-badge-dot"></span> @(availableCopies > 0 ? L["Status.Available"] : L["Status.CheckedOut"])
                 </span>
             </div>
 
             <div class="jy-detail-availability-count">
-                @availableCopies of @totalCopies
+                @L.Format("Catalog.Detail.CountOf", availableCopies, totalCopies)
             </div>
 
             <div class="jy-detail-availability-label">
-                physical copies ready to issue
+                @L["Catalog.Detail.CopiesReady"]
             </div>
 
             <div class="jy-detail-availability-note">
-                Derived from copy status and current lending records.
+                @L["Catalog.Detail.AvailabilityNote"]
             </div>
 
             <!-- Reserve Action -->
             <button type="button" class="jy-btn-primary w-100 justify-content-center"
                     data-post="@Url.Action("Reserve")"
                     data-fields="@System.Text.Json.JsonSerializer.Serialize(new { bookId = Model.BookId })">
-                Reserve book
+                @L["Catalog.Detail.ReserveButton"]
             </button>
         </div>
     </div>
@@ -124,8 +124,8 @@
 <div class="jy-panel">
     <div class="jy-panel-header">
         <div>
-            <div class="jy-panel-heading-title">Copy availability</div>
-            <div class="jy-panel-heading-desc">@totalCopies physical copies of Book @Model.BookId.</div>
+            <div class="jy-panel-heading-title">@L["Catalog.Detail.CopyAvailabilityTitle"]</div>
+            <div class="jy-panel-heading-desc">@L.Format("Catalog.Detail.CopyAvailabilityDesc", totalCopies, Model.BookId)</div>
         </div>
     </div>
 
@@ -133,11 +133,11 @@
         <table class="jy-table jy-detail-table">
             <thead>
                 <tr>
-                    <th>COPY ID</th>
-                    <th>UNIQUE SHELF LOCATION</th>
-                    <th>CONDITION</th>
-                    <th>COPY STATUS</th>
-                    <th>LINKED LOAN / DUE AT</th>
+                    <th>@L["Catalog.Detail.ColCopyId"]</th>
+                    <th>@L["Catalog.Detail.ColShelf"]</th>
+                    <th>@L["Catalog.Detail.ColCondition"]</th>
+                    <th>@L["Catalog.Detail.ColStatus"]</th>
+                    <th>@L["Catalog.Detail.ColLinkedLoan"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -153,32 +153,32 @@
                         </td>
                         <td>
                             <span class="jy-badge jy-detail-cond-badge">
-                                @copy.CopyCondition
+                                @L.TranslateCondition(copy.CopyCondition)
                             </span>
                         </td>
                         <td>
                             @if (copy.Status == "Available" && copy.CopyCondition == "Damaged")
                             {
                                 <span class="jy-badge jy-badge-overdue">
-                                    <span class="jy-badge-dot"></span> In Repair
+                                    <span class="jy-badge-dot"></span> @L["Status.InRepair"]
                                 </span>
                             }
                             else if (copy.Status == "Available")
                             {
                                 <span class="jy-badge jy-badge-available">
-                                    <span class="jy-badge-dot"></span> Available
+                                    <span class="jy-badge-dot"></span> @L["Status.Available"]
                                 </span>
                             }
                             else if (copy.Status == "Borrowed")
                             {
                                 <span class="jy-badge jy-badge-overdue">
-                                    <span class="jy-badge-dot"></span> On Loan
+                                    <span class="jy-badge-dot"></span> @L["Status.OnLoan"]
                                 </span>
                             }
                             else
                             {
                                 <span class="jy-badge jy-badge-waiting">
-                                    <span class="jy-badge-dot"></span> Reserved
+                                    <span class="jy-badge-dot"></span> @L["Status.Reserved"]
                                 </span>
                             }
                         </td>
@@ -186,15 +186,15 @@
                             @if (activeLoan != null)
                             {
                                 <div class="jy-detail-due">
-                                    Due: @activeLoan.DueAt.ToString("dd MMM yyyy HH:mm")
+                                    @L.Format("Catalog.Detail.Due", activeLoan.DueAt.ToString("dd MMM yyyy HH:mm"))
                                 </div>
                                 <div class="jy-cell-sub-sm">
-                                    Loan #@activeLoan.LoanId · Renewals: @activeLoan.RenewalCount
+                                    @L.Format("Catalog.Detail.LoanRenewals", activeLoan.LoanId, activeLoan.RenewalCount)
                                 </div>
                             }
                             else
                             {
-                                <span class="jy-detail-ready">In stack / Ready for loan</span>
+                                <span class="jy-detail-ready">@L["Catalog.Detail.InStack"]</span>
                             }
                         </td>
                     </tr>

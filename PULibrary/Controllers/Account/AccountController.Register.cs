@@ -31,36 +31,36 @@ public partial class AccountController : Controller
         // 1. Validate required fields
         if (string.IsNullOrWhiteSpace(name))
         {
-            ModelState.AddModelError("name", "Full name is required.");
+            ModelState.AddModelError("name", _locale["Msg.Reg.NameRequired"]);
         }
         else if (name.Trim().Length > 30)
         {
-            ModelState.AddModelError("name", "Full name cannot exceed 30 characters.");
+            ModelState.AddModelError("name", _locale["Msg.Reg.NameMax"]);
         }
 
         // 2. Validate username
         string normalizedUsername = "";
         if (string.IsNullOrWhiteSpace(username))
         {
-            ModelState.AddModelError("username", "Username is required.");
+            ModelState.AddModelError("username", _locale["Msg.Reg.UsernameRequired"]);
         }
         else
         {
             normalizedUsername = username.Trim().ToLower();
             if (normalizedUsername.Length < 3 || normalizedUsername.Length > 20)
             {
-                ModelState.AddModelError("username", "Username must be between 3 and 20 characters.");
+                ModelState.AddModelError("username", _locale["Msg.Reg.UsernameLength"]);
             }
             else if (!Regex.IsMatch(normalizedUsername, @"^[a-z0-9_.-]+$"))
             {
-                ModelState.AddModelError("username", "Username can only contain letters, numbers, dots, hyphens, and underscores.");
+                ModelState.AddModelError("username", _locale["Msg.Reg.UsernameChars"]);
             }
             else
             {
                 var exists = await _context.Users.AnyAsync(u => u.Username.ToLower() == normalizedUsername);
                 if (exists)
                 {
-                    ModelState.AddModelError("username", $"The username '{username.Trim()}' is already taken. Please choose another.");
+                    ModelState.AddModelError("username", _locale.Format("Msg.Reg.UsernameTaken", username.Trim()));
                 }
             }
         }
@@ -69,15 +69,15 @@ public partial class AccountController : Controller
         var cleanEmail = (email ?? "").Trim();
         if (string.IsNullOrWhiteSpace(cleanEmail))
         {
-            ModelState.AddModelError("email", "Email address is required.");
+            ModelState.AddModelError("email", _locale["Msg.Reg.EmailRequired"]);
         }
         else if (cleanEmail.Length > 100)
         {
-            ModelState.AddModelError("email", "Email address cannot exceed 100 characters.");
+            ModelState.AddModelError("email", _locale["Msg.Reg.EmailMax"]);
         }
         else if (!new EmailAddressAttribute().IsValid(cleanEmail))
         {
-            ModelState.AddModelError("email", "Please provide a valid email address (e.g. reader@example.com).");
+            ModelState.AddModelError("email", _locale["Msg.Reg.EmailInvalid"]);
         }
         else
         {
@@ -85,7 +85,7 @@ public partial class AccountController : Controller
             var emailExists = await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail);
             if (emailExists)
             {
-                ModelState.AddModelError("email", "An account with this email address already exists.");
+                ModelState.AddModelError("email", _locale["Msg.Reg.EmailExists"]);
             }
         }
 
@@ -93,25 +93,25 @@ public partial class AccountController : Controller
         var phoneDigits = new string((phone ?? "").Where(char.IsDigit).ToArray());
         if (string.IsNullOrWhiteSpace(phone) || phoneDigits.Length != 10)
         {
-            ModelState.AddModelError("phone", "Phone number must be exactly 10 digits (e.g. 0912345678).");
+            ModelState.AddModelError("phone", _locale["Msg.Reg.PhoneInvalid"]);
         }
 
         // 5. Validate password
         if (string.IsNullOrWhiteSpace(password))
         {
-            ModelState.AddModelError("password", "Password is required.");
+            ModelState.AddModelError("password", _locale["Msg.Reg.PasswordRequired"]);
         }
         else if (password.Trim().Length < 6)
         {
-            ModelState.AddModelError("password", "Password must be at least 6 characters long.");
+            ModelState.AddModelError("password", _locale["Msg.Reg.PasswordMin"]);
         }
         else if (Encoding.UTF8.GetByteCount(password.Trim()) > PasswordHelper.MaxPasswordBytes)
         {
-            ModelState.AddModelError("password", "Password cannot exceed 72 bytes.");
+            ModelState.AddModelError("password", _locale["Msg.Reg.PasswordMax"]);
         }
         else if (password != confirmPassword)
         {
-            ModelState.AddModelError("confirmPassword", "Passwords do not match. Please verify and try again.");
+            ModelState.AddModelError("confirmPassword", _locale["Msg.Reg.PasswordMismatch"]);
         }
 
         if (!ModelState.IsValid)
@@ -125,7 +125,7 @@ public partial class AccountController : Controller
         var memberRole = await _context.Roles.FindAsync(standardMemberRoleId);
         if (memberRole == null)
         {
-            ModelState.AddModelError("", "Registration is temporarily unavailable because the default Member role is not configured.");
+            ModelState.AddModelError("", _locale["Msg.Reg.RoleMissing"]);
             return View();
         }
 
@@ -153,7 +153,7 @@ public partial class AccountController : Controller
         HttpContext.Session.SetString("UserRole", newUser.Role?.RoleName ?? "Member");
         HttpContext.Session.SetInt32("RoleId", newUser.RoleId);
 
-        TempData["WelcomeMessage"] = $"Welcome to JingYi Public Library, {newUser.Name}! Your reader card has been issued.";
+        TempData["WelcomeMessage"] = _locale.Format("Msg.Reg.Welcome", newUser.Name);
         return RedirectToAction("Index", "Catalog");
     }
 

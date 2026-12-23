@@ -27,39 +27,39 @@ public partial class AdminController : Controller
         var user = await _context.Users.FindAsync(userId);
         if (user == null)
         {
-            TempData["ErrorMessage"] = $"User #{userId} not found.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.AdminUser.NotFound", userId);
             return RedirectToAction(nameof(Users));
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Full name is required.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.NameRequired"];
             return RedirectToAction(nameof(Users));
         }
 
         string cleanName = name.Trim();
         if (cleanName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Full name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.NameMax"];
             return RedirectToAction(nameof(Users));
         }
 
         string cleanEmail = (email ?? "").Trim();
         if (string.IsNullOrWhiteSpace(cleanEmail))
         {
-            TempData["ErrorMessage"] = "Email address is required.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.EmailRequired"];
             return RedirectToAction(nameof(Users));
         }
 
         if (cleanEmail.Length > 100)
         {
-            TempData["ErrorMessage"] = "Email address cannot exceed 100 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.EmailMax"];
             return RedirectToAction(nameof(Users));
         }
 
         if (!new EmailAddressAttribute().IsValid(cleanEmail))
         {
-            TempData["ErrorMessage"] = "Please provide a valid email address.";
+            TempData["ErrorMessage"] = _locale["Msg.User.EmailInvalid"];
             return RedirectToAction(nameof(Users));
         }
 
@@ -67,7 +67,7 @@ public partial class AdminController : Controller
         bool emailExists = await _context.Users.AnyAsync(u => u.UserId != userId && u.Email.ToLower() == normalizedEmail);
         if (emailExists)
         {
-            TempData["ErrorMessage"] = "This email address is already associated with another account.";
+            TempData["ErrorMessage"] = _locale["Msg.User.EmailInUse"];
             return RedirectToAction(nameof(Users));
         }
 
@@ -77,7 +77,7 @@ public partial class AdminController : Controller
             var digits = new string(phone.Where(char.IsDigit).ToArray());
             if (digits.Length != 10)
             {
-                TempData["ErrorMessage"] = "Phone number must be exactly 10 digits (e.g. 0912345678).";
+                TempData["ErrorMessage"] = _locale["Msg.Reg.PhoneInvalid"];
                 return RedirectToAction(nameof(Users));
             }
             newPhone = digits;
@@ -95,21 +95,21 @@ public partial class AdminController : Controller
         }
         else
         {
-            TempData["ErrorMessage"] = "Invalid account status.";
+            TempData["ErrorMessage"] = _locale["Msg.AdminUser.InvalidStatus"];
             return RedirectToAction(nameof(Users));
         }
 
         var role = await _context.Roles.FindAsync(roleId);
         if (role == null)
         {
-            TempData["ErrorMessage"] = "Selected role does not exist.";
+            TempData["ErrorMessage"] = _locale["Msg.AdminUser.RoleNotFound"];
             return RedirectToAction(nameof(Users));
         }
 
         int? sessionUserId = HttpContext.Session.GetInt32("UserId");
         if (sessionUserId == userId && (normalizedStatus != "Active" || roleId < 3))
         {
-            TempData["ErrorMessage"] = "You cannot suspend your own account or remove your own staff privileges.";
+            TempData["ErrorMessage"] = _locale["Msg.AdminUser.SelfLockout"];
             return RedirectToAction(nameof(Users));
         }
 
@@ -118,7 +118,7 @@ public partial class AdminController : Controller
             bool otherActiveAdminExists = await _context.Users.AnyAsync(u => u.UserId != userId && u.RoleId == 4 && u.Status == "Active");
             if (!otherActiveAdminExists)
             {
-                TempData["ErrorMessage"] = "Cannot demote or suspend the last active Admin account.";
+                TempData["ErrorMessage"] = _locale["Msg.AdminUser.LastAdmin"];
                 return RedirectToAction(nameof(Users));
             }
         }
@@ -145,7 +145,7 @@ public partial class AdminController : Controller
             HttpContext.Session.SetInt32("RoleId", user.RoleId);
         }
 
-        TempData["SuccessMessage"] = $"User #{userId} ({user.Name}) account customized successfully!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.AdminUser.Updated", userId, user.Name);
         return RedirectToAction(nameof(Users));
     }
 
@@ -167,25 +167,25 @@ public partial class AdminController : Controller
         var policy = await _context.Policies.FindAsync(policyId);
         if (policy == null)
         {
-            TempData["ErrorMessage"] = "Borrowing policy not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Policy.NotFound"];
             return RedirectToAction(nameof(Policies));
         }
 
         if (loanDays < 1 || loanDays > 365)
         {
-            TempData["ErrorMessage"] = "Loan days must be between 1 and 365.";
+            TempData["ErrorMessage"] = _locale["Msg.Policy.LoanDaysRange"];
             return RedirectToAction(nameof(Policies));
         }
 
         if (maxLoans < 1 || maxLoans > 100)
         {
-            TempData["ErrorMessage"] = "Max loans must be between 1 and 100.";
+            TempData["ErrorMessage"] = _locale["Msg.Policy.MaxLoansRange"];
             return RedirectToAction(nameof(Policies));
         }
 
         if (maxRenewals < 0 || maxRenewals > 50)
         {
-            TempData["ErrorMessage"] = "Max renewals must be between 0 and 50.";
+            TempData["ErrorMessage"] = _locale["Msg.Policy.MaxRenewalsRange"];
             return RedirectToAction(nameof(Policies));
         }
 
@@ -193,7 +193,7 @@ public partial class AdminController : Controller
         policy.MaxLoans = maxLoans;
         policy.MaxRenewals = maxRenewals;
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = "Borrowing policy updated successfully!";
+        TempData["SuccessMessage"] = _locale["Msg.Policy.Updated"];
         return RedirectToAction(nameof(Policies));
     }
 }

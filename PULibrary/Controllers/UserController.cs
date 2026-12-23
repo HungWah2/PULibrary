@@ -11,10 +11,12 @@ namespace PULibrary.Controllers;
 public class UserController : Controller
 {
     private readonly LibraryDbContext _context;
+    private readonly ILocaleService _locale;
 
-    public UserController(LibraryDbContext context)
+    public UserController(LibraryDbContext context, ILocaleService? locale = null)
     {
         _context = context;
+        _locale = locale ?? LocaleService.DefaultEnglish;
     }
 
     // GET: /User
@@ -30,13 +32,13 @@ public class UserController : Controller
         int sessionRoleId = HttpContext.Session.GetInt32("RoleId") ?? 0;
         if (!sessionUserId.HasValue)
         {
-            TempData["ErrorMessage"] = "Please sign in to view your profile.";
+            TempData["ErrorMessage"] = _locale["Msg.User.SignInToViewProfile"];
             return RedirectToAction("SignIn", "Account");
         }
 
         if (id.HasValue && id.Value != sessionUserId.Value && sessionRoleId < 3)
         {
-            TempData["ErrorMessage"] = "Access restricted: You can only view your own profile.";
+            TempData["ErrorMessage"] = _locale["Msg.User.ProfileAccessRestricted"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
@@ -70,7 +72,7 @@ public class UserController : Controller
         int sessionRoleId = HttpContext.Session.GetInt32("RoleId") ?? 0;
         if (!sessionUserId.HasValue)
         {
-            TempData["ErrorMessage"] = "Please sign in to renew a loan.";
+            TempData["ErrorMessage"] = _locale["Msg.User.SignInToRenew"];
             return RedirectToAction("SignIn", "Account");
         }
 
@@ -80,25 +82,25 @@ public class UserController : Controller
 
         if (loan == null)
         {
-            TempData["ErrorMessage"] = "Loan not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.LoanNotFound"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         if (loan.UserId != sessionUserId.Value && sessionRoleId < 3)
         {
-            TempData["ErrorMessage"] = "Access restricted: You can only renew your own loans.";
+            TempData["ErrorMessage"] = _locale["Msg.User.RenewAccessRestricted"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         if (loan.ReturnedAt != null)
         {
-            TempData["ErrorMessage"] = "Cannot renew a loan that has already been returned.";
+            TempData["ErrorMessage"] = _locale["Msg.User.RenewAlreadyReturned"];
             return RedirectToAction(nameof(Profile), new { id = loan.UserId });
         }
 
         if (loan.User == null || loan.User.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Account is suspended and cannot renew loans.";
+            TempData["ErrorMessage"] = _locale["Msg.User.AccountSuspendedNoRenew"];
             return RedirectToAction(nameof(Profile), new { id = loan.UserId });
         }
 
@@ -106,7 +108,7 @@ public class UserController : Controller
         var maxRenewals = policy?.MaxRenewals ?? 1;
         if (loan.RenewalCount >= maxRenewals)
         {
-            TempData["ErrorMessage"] = $"Renewal limit of {maxRenewals} reached for your reader role.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.User.RenewalLimit", maxRenewals);
             return RedirectToAction(nameof(Profile), new { id = loan.UserId });
         }
 
@@ -115,7 +117,7 @@ public class UserController : Controller
         loan.DueAt = loan.DueAt.AddDays(extensionDays);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Loan extended by {extensionDays} days! New due date is {loan.DueAt:dd MMM yyyy}.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.User.RenewSuccess", extensionDays, loan.DueAt.ToString("dd MMM yyyy"));
         return RedirectToAction(nameof(Profile), new { id = loan.UserId });
     }
 
@@ -128,7 +130,7 @@ public class UserController : Controller
         int sessionRoleId = HttpContext.Session.GetInt32("RoleId") ?? 0;
         if (!sessionUserId.HasValue)
         {
-            TempData["ErrorMessage"] = "Please sign in to cancel a reservation.";
+            TempData["ErrorMessage"] = _locale["Msg.User.SignInToCancel"];
             return RedirectToAction("SignIn", "Account");
         }
 
@@ -138,19 +140,19 @@ public class UserController : Controller
 
         if (res == null)
         {
-            TempData["ErrorMessage"] = "Reservation not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.ReservationNotFound"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         if (res.UserId != sessionUserId.Value && sessionRoleId < 3)
         {
-            TempData["ErrorMessage"] = "Access restricted: You can only cancel your own reservations.";
+            TempData["ErrorMessage"] = _locale["Msg.User.CancelAccessRestricted"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         if (res.Status != "PENDING" && res.Status != "READY")
         {
-            TempData["ErrorMessage"] = "Only pending or ready-for-pickup reservations can be cancelled.";
+            TempData["ErrorMessage"] = _locale["Msg.User.CancelInvalidState"];
             return RedirectToAction(nameof(Profile), new { id = res.UserId });
         }
 
@@ -165,7 +167,7 @@ public class UserController : Controller
 
         res.Status = "CANCELLED";
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Reservation #{reservationId} has been cancelled.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.User.CancelSuccess", reservationId);
 
         return RedirectToAction(nameof(Profile), new { id = res.UserId });
     }
@@ -179,53 +181,53 @@ public class UserController : Controller
         int sessionRoleId = HttpContext.Session.GetInt32("RoleId") ?? 0;
         if (!sessionUserId.HasValue)
         {
-            TempData["ErrorMessage"] = "Please sign in to update your profile.";
+            TempData["ErrorMessage"] = _locale["Msg.User.SignInToUpdateProfile"];
             return RedirectToAction("SignIn", "Account");
         }
 
         int targetUserId = userId ?? sessionUserId.Value;
         if (targetUserId != sessionUserId.Value && sessionRoleId < 3)
         {
-            TempData["ErrorMessage"] = "Access restricted: You can only update your own profile.";
+            TempData["ErrorMessage"] = _locale["Msg.User.UpdateAccessRestricted"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         var user = await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == targetUserId);
         if (user == null)
         {
-            TempData["ErrorMessage"] = "User account not found.";
+            TempData["ErrorMessage"] = _locale["Msg.User.AccountNotFound"];
             return RedirectToAction(nameof(Profile), new { id = sessionUserId.Value });
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Full name is required.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.NameRequired"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
         var cleanName = name.Trim();
         if (cleanName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Full name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.NameMax"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
         var cleanEmail = (email ?? "").Trim();
         if (string.IsNullOrWhiteSpace(cleanEmail))
         {
-            TempData["ErrorMessage"] = "Email address is required.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.EmailRequired"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
         if (cleanEmail.Length > 100)
         {
-            TempData["ErrorMessage"] = "Email address cannot exceed 100 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Reg.EmailMax"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
         if (!new EmailAddressAttribute().IsValid(cleanEmail))
         {
-            TempData["ErrorMessage"] = "Please provide a valid email address.";
+            TempData["ErrorMessage"] = _locale["Msg.User.EmailInvalid"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
@@ -233,7 +235,7 @@ public class UserController : Controller
         var emailTaken = await _context.Users.AnyAsync(u => u.UserId != targetUserId && u.Email.ToLower() == normalizedEmail);
         if (emailTaken)
         {
-            TempData["ErrorMessage"] = "This email address is already associated with another account.";
+            TempData["ErrorMessage"] = _locale["Msg.User.EmailInUse"];
             return RedirectToAction(nameof(Profile), new { id = targetUserId });
         }
 
@@ -244,7 +246,7 @@ public class UserController : Controller
             var digits = new string(phone.Where(char.IsDigit).ToArray());
             if (digits.Length != 10)
             {
-                TempData["ErrorMessage"] = "Phone number must be exactly 10 digits (e.g. 0912345678).";
+                TempData["ErrorMessage"] = _locale["Msg.Reg.PhoneInvalid"];
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
             newPhone = digits;
@@ -259,20 +261,20 @@ public class UserController : Controller
 
             if (cleanUsername.Length < 3 || cleanUsername.Length > 20)
             {
-                TempData["ErrorMessage"] = "Username must be between 3 and 20 characters.";
+                TempData["ErrorMessage"] = _locale["Msg.Reg.UsernameLength"];
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
 
             if (isChangingUsername && !Regex.IsMatch(cleanUsername, @"^[a-z0-9_.-]+$"))
             {
-                TempData["ErrorMessage"] = "Username can only contain letters, numbers, dots, hyphens, and underscores.";
+                TempData["ErrorMessage"] = _locale["Msg.Reg.UsernameChars"];
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
 
             var isTaken = await _context.Users.AnyAsync(u => u.UserId != targetUserId && u.Username.ToLower() == cleanUsername);
             if (isTaken)
             {
-                TempData["ErrorMessage"] = $"The username '{cleanUsername}' is already taken by another account. Please choose a different username.";
+                TempData["ErrorMessage"] = _locale.Format("Msg.User.UsernameTakenOther", cleanUsername);
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
 
@@ -286,12 +288,12 @@ public class UserController : Controller
             var cleanPassword = newPassword.Trim();
             if (cleanPassword.Length < 6)
             {
-                TempData["ErrorMessage"] = "New password must be at least 6 characters long.";
+                TempData["ErrorMessage"] = _locale["Msg.User.NewPasswordMin"];
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
             if (Encoding.UTF8.GetByteCount(cleanPassword) > PasswordHelper.MaxPasswordBytes)
             {
-                TempData["ErrorMessage"] = "New password cannot exceed 72 bytes.";
+                TempData["ErrorMessage"] = _locale["Msg.User.NewPasswordMax"];
                 return RedirectToAction(nameof(Profile), new { id = targetUserId });
             }
             newPasswordHash = PasswordHelper.HashPassword(cleanPassword);
@@ -326,7 +328,7 @@ public class UserController : Controller
             HttpContext.Session.SetInt32("RoleId", user.RoleId);
         }
 
-        TempData["SuccessMessage"] = "Your account profile and login username have been customized successfully!";
+        TempData["SuccessMessage"] = _locale["Msg.User.ProfileUpdated"];
         return RedirectToAction(nameof(Profile), new { id = user.UserId });
     }
 }

@@ -2,16 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PULibrary.Data;
 using PULibrary.Models;
+using PULibrary.Services;
 
 namespace PULibrary.Controllers;
 
 public class CatalogController : Controller
 {
     private readonly LibraryDbContext _context;
+    private readonly ILocaleService _locale;
 
-    public CatalogController(LibraryDbContext context)
+    public CatalogController(LibraryDbContext context, ILocaleService? locale = null)
     {
         _context = context;
+        _locale = locale ?? LocaleService.DefaultEnglish;
     }
 
     // GET: /Catalog or /Catalog/Index
@@ -86,7 +89,7 @@ public class CatalogController : Controller
         int? sessionUserId = HttpContext.Session.GetInt32("UserId");
         if (!sessionUserId.HasValue)
         {
-            TempData["ErrorMessage"] = "Please sign in to reserve a book.";
+            TempData["ErrorMessage"] = _locale["Msg.Catalog.SignInToReserve"];
             return RedirectToAction("SignIn", "Account", new { returnUrl = Url?.Action(nameof(Detail), new { id = bookId }) });
         }
 
@@ -99,7 +102,7 @@ public class CatalogController : Controller
         var user = await _context.Users.FindAsync(sessionUserId.Value);
         if (user == null || user.Status != "Active")
         {
-            TempData["ErrorMessage"] = "Reader account not found or suspended.";
+            TempData["ErrorMessage"] = _locale["Msg.Catalog.ReaderNotFoundOrSuspended"];
             return RedirectToAction(nameof(Detail), new { id = bookId });
         }
 
@@ -108,7 +111,7 @@ public class CatalogController : Controller
 
         if (existingActive != null)
         {
-            TempData["ErrorMessage"] = "You already have an active hold queue reservation for this book!";
+            TempData["ErrorMessage"] = _locale["Msg.Catalog.DuplicateHold"];
             return RedirectToAction(nameof(Detail), new { id = bookId });
         }
 
@@ -123,7 +126,7 @@ public class CatalogController : Controller
         _context.Reservations.Add(res);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Reservation confirmed! Your hold request has been placed in the queue.";
+        TempData["SuccessMessage"] = _locale["Msg.Catalog.ReserveSuccess"];
         return RedirectToAction(nameof(Detail), new { id = bookId });
     }
 }

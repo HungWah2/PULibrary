@@ -53,27 +53,27 @@ public partial class AdminController : Controller
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Author name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.AuthorEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Author name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.AuthorMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool exists = await _context.Authors.AnyAsync(a => a.AuthorName.ToLower() == trimmedName.ToLower());
         if (exists)
         {
-            TempData["ErrorMessage"] = $"Author '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.AuthorExists", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Authors.Add(new Author { AuthorName = trimmedName });
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Author '{trimmedName}' added successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.AuthorAdded", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -85,33 +85,33 @@ public partial class AdminController : Controller
         var author = await _context.Authors.FindAsync(authorId);
         if (author == null)
         {
-            TempData["ErrorMessage"] = "Author not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.AuthorNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Author name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.AuthorEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Author name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.AuthorMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool duplicate = await _context.Authors.AnyAsync(a => a.AuthorId != authorId && a.AuthorName.ToLower() == trimmedName.ToLower());
         if (duplicate)
         {
-            TempData["ErrorMessage"] = $"Another author with the name '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.AuthorExistsOther", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         author.AuthorName = trimmedName;
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Author '{trimmedName}' updated successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.AuthorUpdated", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -123,19 +123,19 @@ public partial class AdminController : Controller
         var author = await _context.Authors.Include(a => a.AssociateBookAuthors).FirstOrDefaultAsync(a => a.AuthorId == authorId);
         if (author == null)
         {
-            TempData["ErrorMessage"] = "Author not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.AuthorNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (author.AssociateBookAuthors.Any())
         {
-            TempData["ErrorMessage"] = $"Cannot delete '{author.AuthorName}' because it is linked to {author.AssociateBookAuthors.Count} book title(s).";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.DeleteLinked", author.AuthorName, author.AssociateBookAuthors.Count);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Authors.Remove(author);
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Author '{author.AuthorName}' deleted successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.AuthorDeleted", author.AuthorName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -146,27 +146,27 @@ public partial class AdminController : Controller
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Publisher name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.PublisherEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Publisher name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.PublisherMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool exists = await _context.Publishers.AnyAsync(p => p.PublisherName.ToLower() == trimmedName.ToLower());
         if (exists)
         {
-            TempData["ErrorMessage"] = $"Publisher '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.PublisherExists", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Publishers.Add(new Publisher { PublisherName = trimmedName });
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Publisher '{trimmedName}' added successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.PublisherAdded", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -178,33 +178,33 @@ public partial class AdminController : Controller
         var pub = await _context.Publishers.FindAsync(publisherId);
         if (pub == null)
         {
-            TempData["ErrorMessage"] = "Publisher not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.PublisherNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Publisher name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.PublisherEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Publisher name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.PublisherMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool duplicate = await _context.Publishers.AnyAsync(p => p.PublisherId != publisherId && p.PublisherName.ToLower() == trimmedName.ToLower());
         if (duplicate)
         {
-            TempData["ErrorMessage"] = $"Another publisher with the name '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.PublisherExistsOther", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         pub.PublisherName = trimmedName;
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Publisher '{trimmedName}' updated successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.PublisherUpdated", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -216,19 +216,19 @@ public partial class AdminController : Controller
         var pub = await _context.Publishers.Include(p => p.AssociateBookPublishers).FirstOrDefaultAsync(p => p.PublisherId == publisherId);
         if (pub == null)
         {
-            TempData["ErrorMessage"] = "Publisher not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.PublisherNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (pub.AssociateBookPublishers.Any())
         {
-            TempData["ErrorMessage"] = $"Cannot delete '{pub.PublisherName}' because it is linked to {pub.AssociateBookPublishers.Count} book title(s).";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.DeleteLinked", pub.PublisherName, pub.AssociateBookPublishers.Count);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Publishers.Remove(pub);
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Publisher '{pub.PublisherName}' deleted successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.PublisherDeleted", pub.PublisherName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -239,27 +239,27 @@ public partial class AdminController : Controller
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Category name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.CategoryEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Category name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.CategoryMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool exists = await _context.Categories.AnyAsync(c => c.CategoryName.ToLower() == trimmedName.ToLower());
         if (exists)
         {
-            TempData["ErrorMessage"] = $"Category '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.CategoryExists", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Categories.Add(new Category { CategoryName = trimmedName });
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Category '{trimmedName}' added successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.CategoryAdded", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -271,33 +271,33 @@ public partial class AdminController : Controller
         var cat = await _context.Categories.FindAsync(categoryId);
         if (cat == null)
         {
-            TempData["ErrorMessage"] = "Category not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.CategoryNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            TempData["ErrorMessage"] = "Category name cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.CategoryEmpty"];
             return RedirectToAction(nameof(Metadata));
         }
 
         string trimmedName = name.Trim();
         if (trimmedName.Length > 30)
         {
-            TempData["ErrorMessage"] = "Category name cannot exceed 30 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.CategoryMax"];
             return RedirectToAction(nameof(Metadata));
         }
 
         bool duplicate = await _context.Categories.AnyAsync(c => c.CategoryId != categoryId && c.CategoryName.ToLower() == trimmedName.ToLower());
         if (duplicate)
         {
-            TempData["ErrorMessage"] = $"Another category with the name '{trimmedName}' already exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.CategoryExistsOther", trimmedName);
             return RedirectToAction(nameof(Metadata));
         }
 
         cat.CategoryName = trimmedName;
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Category '{trimmedName}' updated successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.CategoryUpdated", trimmedName);
         return RedirectToAction(nameof(Metadata));
     }
 
@@ -309,19 +309,19 @@ public partial class AdminController : Controller
         var cat = await _context.Categories.Include(c => c.AssociateBookCategories).FirstOrDefaultAsync(c => c.CategoryId == categoryId);
         if (cat == null)
         {
-            TempData["ErrorMessage"] = "Category not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Meta.CategoryNotFound"];
             return RedirectToAction(nameof(Metadata));
         }
 
         if (cat.AssociateBookCategories.Any())
         {
-            TempData["ErrorMessage"] = $"Cannot delete '{cat.CategoryName}' because it is linked to {cat.AssociateBookCategories.Count} book title(s).";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Meta.DeleteLinked", cat.CategoryName, cat.AssociateBookCategories.Count);
             return RedirectToAction(nameof(Metadata));
         }
 
         _context.Categories.Remove(cat);
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Category '{cat.CategoryName}' deleted successfully.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Meta.CategoryDeleted", cat.CategoryName);
         return RedirectToAction(nameof(Metadata));
     }
 }

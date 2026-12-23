@@ -102,11 +102,11 @@ public partial class AdminController : Controller
     {
         if (string.IsNullOrWhiteSpace(title))
         {
-            return "Book title is required.";
+            return _locale["Msg.Book.TitleRequired"];
         }
         if (title.Trim().Length > 50)
         {
-            return "Book title cannot exceed 50 characters.";
+            return _locale["Msg.Book.TitleMax"];
         }
 
         if (!string.IsNullOrWhiteSpace(isbn))
@@ -114,7 +114,7 @@ public partial class AdminController : Controller
             string normalizedIsbn = isbn.Replace("-", "").Replace(" ", "").Trim();
             if (normalizedIsbn.Length != 13 || !normalizedIsbn.All(char.IsDigit))
             {
-                return "ISBN must be exactly 13 digits.";
+                return _locale["Msg.Book.IsbnFormat"];
             }
 
             bool isbnExists = await _context.Books.AnyAsync(b =>
@@ -123,32 +123,32 @@ public partial class AdminController : Controller
                 (!existingBookId.HasValue || b.BookId != existingBookId.Value));
             if (isbnExists)
             {
-                return $"A book with ISBN '{normalizedIsbn}' already exists.";
+                return _locale.Format("Msg.Book.IsbnExists", normalizedIsbn);
             }
         }
 
         string cleanLang = string.IsNullOrWhiteSpace(language) ? "English" : language.Trim();
         if (cleanLang.Length > 20)
         {
-            return "Language cannot exceed 20 characters.";
+            return _locale["Msg.Book.LanguageMax"];
         }
 
         if (edition < 1)
         {
-            return "Edition must be at least 1.";
+            return _locale["Msg.Book.EditionMin"];
         }
 
         if (!string.IsNullOrWhiteSpace(authorName) && authorName.Trim().Length > 30)
         {
-            return "Author name cannot exceed 30 characters.";
+            return _locale["Msg.Book.AuthorMax"];
         }
         if (!string.IsNullOrWhiteSpace(publisherName) && publisherName.Trim().Length > 30)
         {
-            return "Publisher name cannot exceed 30 characters.";
+            return _locale["Msg.Book.PublisherMax"];
         }
         if (!string.IsNullOrWhiteSpace(categoryName) && categoryName.Trim().Length > 30)
         {
-            return "Category name cannot exceed 30 characters.";
+            return _locale["Msg.Book.CategoryMax"];
         }
 
         return null;
@@ -250,7 +250,7 @@ public partial class AdminController : Controller
         _context.BookCopies.Add(copy);
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Book '{book.Title}' added successfully with initial copy!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Book.Added", book.Title);
         return RedirectToAction(nameof(Books));
     }
 
@@ -267,7 +267,7 @@ public partial class AdminController : Controller
 
         if (book == null)
         {
-            TempData["ErrorMessage"] = "Book not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.NotFound"];
             return RedirectToAction(nameof(Books));
         }
 
@@ -357,7 +357,7 @@ public partial class AdminController : Controller
         }
 
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Book #{book.BookId} '{book.Title}' updated successfully!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Book.Updated", book.BookId, book.Title);
         return RedirectToAction(nameof(Books));
     }
 
@@ -377,14 +377,14 @@ public partial class AdminController : Controller
 
         if (book == null)
         {
-            TempData["ErrorMessage"] = "Book not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Book.NotFound"];
             return RedirectToAction(nameof(Books));
         }
 
         if (book.Copies.Any(c => c.Status == "Borrowed" || c.Status == "Reserved" || c.Loans.Any(l => l.ReturnedAt == null))
             || book.Reservations.Any(r => r.Status == "PENDING" || r.Status == "READY"))
         {
-            TempData["ErrorMessage"] = $"Cannot delete book '{book.Title}' because copies are currently borrowed or reserved.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Book.DeleteBlocked", book.Title);
             return RedirectToAction(nameof(Books));
         }
 
@@ -405,7 +405,7 @@ public partial class AdminController : Controller
         _context.Books.Remove(book);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Book '{book.Title}' deleted from collection.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Book.Deleted", book.Title);
         return RedirectToAction(nameof(Books));
     }
 }

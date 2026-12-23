@@ -1,6 +1,6 @@
 @model List<PULibrary.Models.Loan>
 @{
-    ViewData["Title"] = "Loans";
+    ViewData["Title"] = L["PageTitle.Loans"];
     string currentFilter = ViewBag.CurrentFilter as string ?? "all";
 }
 
@@ -9,29 +9,29 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">CIRCULATION / LOANS REGISTER</div>
+    <div class="jy-section-label">@L["AdminLoans.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Loans register.</h1>
-        <a asp-action="Circulation" class="jy-btn-primary">Circulation desk →</a>
+        <h1 class="jy-page-title">@L["AdminLoans.Title"]</h1>
+        <a asp-action="Circulation" class="jy-btn-primary">@L["AdminLoans.CirculationDesk"]</a>
     </div>
-    <div class="jy-page-subtitle">Track and audit the lifecycle of every loaned volume across readers and due dates.</div>
+    <div class="jy-page-subtitle">@L["AdminLoans.Subtitle"]</div>
 </div>
 
 <!-- Filter Tabs -->
 <div class="d-flex gap-2">
-    <a asp-action="Loans" asp-route-filter="all" class="@(currentFilter == "all" ? "jy-btn-primary" : "jy-btn-secondary")">All loans (@(ViewBag.AllLoansCount ?? Model.Count))</a>
-    <a asp-action="Loans" asp-route-filter="active" class="@(currentFilter == "active" ? "jy-btn-primary" : "jy-btn-secondary")">Active only</a>
-    <a asp-action="Loans" asp-route-filter="overdue" class="@(currentFilter == "overdue" ? "jy-btn-primary" : "jy-btn-secondary")">Overdue only</a>
-    <a asp-action="Loans" asp-route-filter="returned" class="@(currentFilter == "returned" ? "jy-btn-primary" : "jy-btn-secondary")">Returned</a>
+    <a asp-action="Loans" asp-route-filter="all" class="@(currentFilter == "all" ? "jy-btn-primary" : "jy-btn-secondary")">@L.Format("AdminLoans.TabAll", ViewBag.AllLoansCount ?? Model.Count)</a>
+    <a asp-action="Loans" asp-route-filter="active" class="@(currentFilter == "active" ? "jy-btn-primary" : "jy-btn-secondary")">@L["AdminLoans.TabActive"]</a>
+    <a asp-action="Loans" asp-route-filter="overdue" class="@(currentFilter == "overdue" ? "jy-btn-primary" : "jy-btn-secondary")">@L["AdminLoans.TabOverdue"]</a>
+    <a asp-action="Loans" asp-route-filter="returned" class="@(currentFilter == "returned" ? "jy-btn-primary" : "jy-btn-secondary")">@L["AdminLoans.TabReturned"]</a>
 </div>
 
 <div class="jy-panel">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <div class="jy-text-muted-sm">
-            Showing loans register · @(ViewBag.TotalCount ?? Model.Count) total in system
+            @L.Format("AdminLoans.ShowingTotal", ViewBag.TotalCount ?? Model.Count)
         </div>
         <div class="jy-text-muted-sm">
-            Page @(ViewBag.CurrentPage ?? 1) of @(ViewBag.TotalPages ?? 1)
+            @L.Format("Common.PageOf", ViewBag.CurrentPage ?? 1, ViewBag.TotalPages ?? 1)
         </div>
     </div>
 
@@ -39,12 +39,12 @@
         <table class="jy-table jy-loans-table">
             <thead>
                 <tr>
-                    <th>LOAN ID</th>
-                    <th>BOOK / COPY</th>
-                    <th>BORROWER</th>
-                    <th>TIMELINE</th>
-                    <th>STATUS</th>
-                    <th>ACTIONS</th>
+                    <th>@L["AdminLoans.ColLoanId"]</th>
+                    <th>@L["AdminLoans.ColBookCopy"]</th>
+                    <th>@L["AdminLoans.ColBorrower"]</th>
+                    <th>@L["AdminLoans.ColTimeline"]</th>
+                    <th>@L["AdminLoans.ColStatus"]</th>
+                    <th>@L["AdminLoans.ColActions"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,39 +58,39 @@
                             </td>
                             <td>
                                 <div class="jy-cell-title">@loan.Copy?.Book?.Title</div>
-                                <div class="jy-cell-sub">Copy #@loan.CopyId · Shelf: @loan.Copy?.ShelfLocation</div>
+                                <div class="jy-cell-sub">@L.Format("AdminLoans.CopyShelf", loan.CopyId, loan.Copy?.ShelfLocation)</div>
                             </td>
                             <td>
                                 <div class="jy-cell-title-dark">@loan.User?.Name</div>
-                                <div class="jy-cell-sub">User @loan.UserId · @loan.User?.Email</div>
+                                <div class="jy-cell-sub">@L.Format("AdminLoans.UserMeta", loan.UserId, loan.User?.Email)</div>
                             </td>
                             <td>
-                                <div class="jy-loan-borrowed">Borrowed: @loan.BorrowedAt.ToString("dd MMM yyyy")</div>
+                                <div class="jy-loan-borrowed">@L.Format("AdminLoans.Borrowed", loan.BorrowedAt.ToString("dd MMM yyyy"))</div>
                                 <div class="jy-loan-due @(loan.IsOverdue ? "jy-cell-danger" : "")">
-                                    Due: @loan.DueAt.ToString("dd MMM yyyy HH:mm")
+                                    @L.Format("AdminLoans.Due", loan.DueAt.ToString("dd MMM yyyy HH:mm"))
                                 </div>
                                 @if (loan.ReturnedAt != null)
                                 {
-                                    <div class="jy-loan-returned">Returned: @loan.ReturnedAt.Value.ToString("dd MMM yyyy")</div>
+                                    <div class="jy-loan-returned">@L.Format("AdminLoans.Returned", loan.ReturnedAt.Value.ToString("dd MMM yyyy"))</div>
                                 }
                             </td>
                             <td>
                                 @if (loan.ReturnedAt != null)
                                 {
                                     <span class="jy-badge jy-badge-available">
-                                        <span class="jy-badge-dot"></span> Returned
+                                        <span class="jy-badge-dot"></span> @L["Status.Returned"]
                                     </span>
                                 }
                                 else if (loan.IsOverdue)
                                 {
                                     <span class="jy-badge jy-badge-overdue">
-                                        <span class="jy-badge-dot"></span> Overdue
+                                        <span class="jy-badge-dot"></span> @L["Status.Overdue"]
                                     </span>
                                 }
                                 else
                                 {
                                     <span class="jy-badge jy-badge-waiting">
-                                        <span class="jy-badge-dot"></span> Active
+                                        <span class="jy-badge-dot"></span> @L["Status.Active"]
                                     </span>
                                 }
                             </td>
@@ -100,15 +100,15 @@
                                     <div class="d-flex gap-2 align-items-center">
                                         <button type="button" class="jy-btn-secondary jy-btn-xs"
                                                 data-post="@Url.Action("ReturnLoan")"
-                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Return</button>
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">@L["AdminLoans.ReturnButton"]</button>
                                         <button type="button" class="jy-btn-secondary jy-btn-xs"
                                                 data-post="@Url.Action("RenewLoan")"
-                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Renew (@loan.RenewalCount)</button>
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">@L.Format("AdminLoans.RenewButton", loan.RenewalCount)</button>
                                     </div>
                                 }
                                 else
                                 {
-                                    <span class="jy-cell-sub">Completed</span>
+                                    <span class="jy-cell-sub">@L["Status.Completed"]</span>
                                 }
                             </td>
                         </tr>
@@ -117,7 +117,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">No loan records in this view.</td>
+                        <td colspan="6" class="text-center text-muted py-4">@L["AdminLoans.Empty"]</td>
                     </tr>
                 }
             </tbody>
@@ -133,12 +133,12 @@
 
         <div class="d-flex flex-wrap justify-content-between align-items-center p-3 jy-pagination">
             <div class="jy-pagination-info">
-                Showing <strong>@((currentPage - 1) * pageSize + 1)–@(Math.Min(currentPage * pageSize, totalCount))</strong> of <strong>@totalCount</strong> loan records
+                @L["Common.ShowingRange"] <strong>@((currentPage - 1) * pageSize + 1)–@(Math.Min(currentPage * pageSize, totalCount))</strong> @L["Common.Of"] <strong>@totalCount</strong> @L["AdminLoans.LoanRecordsLabel"]
             </div>
             <div class="d-flex gap-1 align-items-center">
                 @if (currentPage > 1)
                 {
-                    <a asp-action="Loans" asp-route-page="@(currentPage - 1)" asp-route-filter="@currentFilter" class="jy-btn-secondary jy-page-btn">← Previous</a>
+                    <a asp-action="Loans" asp-route-page="@(currentPage - 1)" asp-route-filter="@currentFilter" class="jy-btn-secondary jy-page-btn">@L["Common.Previous"]</a>
                 }
                 @for (int i = 1; i <= totalPages; i++)
                 {
@@ -146,7 +146,7 @@
                 }
                 @if (currentPage < totalPages)
                 {
-                    <a asp-action="Loans" asp-route-page="@(currentPage + 1)" asp-route-filter="@currentFilter" class="jy-btn-secondary jy-page-btn">Next →</a>
+                    <a asp-action="Loans" asp-route-page="@(currentPage + 1)" asp-route-filter="@currentFilter" class="jy-btn-secondary jy-page-btn">@L["Common.Next"]</a>
                 }
             </div>
         </div>

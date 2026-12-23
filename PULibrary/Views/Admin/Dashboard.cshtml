@@ -1,9 +1,9 @@
 @using Microsoft.AspNetCore.Http
 @model PULibrary.Models.AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
-    string staffFullName = Context.Session.GetString("UserName") ?? "Staff";
-    string staffFirstName = staffFullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Staff";
+    ViewData["Title"] = L["PageTitle.Dashboard"];
+    string staffFullName = Context.Session.GetString("UserName") ?? L["Nav.DefaultReader"];
+    string staffFirstName = staffFullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? staffFullName;
 }
 
 @section Styles {
@@ -11,49 +11,49 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">YOUR LIBRARY AT A GLANCE</div>
+    <div class="jy-section-label">@L["Dashboard.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Good morning, @staffFirstName.</h1>
-        <a asp-action="Circulation" class="jy-btn-primary">Open circulation desk →</a>
+        <h1 class="jy-page-title">@L.Format("Dashboard.Greeting", staffFirstName)</h1>
+        <a asp-action="Circulation" class="jy-btn-primary">@L["Dashboard.OpenDesk"]</a>
     </div>
-    <div class="jy-page-subtitle">A clear view of lending, reservations and the readers who need a hand.</div>
+    <div class="jy-page-subtitle">@L["Dashboard.Subtitle"]</div>
 </div>
 
 <!-- Summary Metrics -->
 <div class="jy-metrics-row">
     <!-- Active loans -->
     <div class="jy-metric-card">
-        <div class="jy-metric-label">Active loans</div>
+        <div class="jy-metric-label">@L["Dashboard.MetricActiveLoans"]</div>
         <div class="jy-metric-value">@Model.ActiveLoansCount</div>
-        <a asp-action="Loans" asp-route-filter="active" class="jy-metric-link">View all unreturned loans →</a>
+        <a asp-action="Loans" asp-route-filter="active" class="jy-metric-link">@L["Dashboard.MetricActiveLoansLink"]</a>
     </div>
 
     <!-- Overdue loans -->
     <div class="jy-metric-card">
-        <div class="jy-metric-label">Overdue loans</div>
+        <div class="jy-metric-label">@L["Dashboard.MetricOverdueLoans"]</div>
         <div class="jy-metric-value danger">@Model.OverdueLoansCount</div>
-        <a asp-action="Loans" asp-route-filter="overdue" class="jy-metric-link danger">Review overdue loans →</a>
+        <a asp-action="Loans" asp-route-filter="overdue" class="jy-metric-link danger">@L["Dashboard.MetricOverdueLoansLink"]</a>
     </div>
 
     <!-- Awaiting fulfillment -->
     <div class="jy-metric-card">
-        <div class="jy-metric-label">Awaiting fulfillment</div>
+        <div class="jy-metric-label">@L["Dashboard.MetricAwaiting"]</div>
         <div class="jy-metric-value">@Model.AwaitingFulfillmentCount</div>
-        <a asp-action="Reservations" class="jy-metric-link">Allocate an available copy →</a>
+        <a asp-action="Reservations" class="jy-metric-link">@L["Dashboard.MetricAwaitingLink"]</a>
     </div>
 
     <!-- Copies in repair -->
     <div class="jy-metric-card">
-        <div class="jy-metric-label">Copies in repair</div>
+        <div class="jy-metric-label">@L["Dashboard.MetricInRepair"]</div>
         <div class="jy-metric-value">@Model.CopiesInRepairCount</div>
-        <a asp-action="Copies" asp-route-condition="Damaged" class="jy-metric-link">View damaged copies →</a>
+        <a asp-action="Copies" asp-route-condition="Damaged" class="jy-metric-link">@L["Dashboard.MetricInRepairLink"]</a>
     </div>
 
     <!-- Available copies -->
     <div class="jy-metric-card">
-        <div class="jy-metric-label">Available copies</div>
+        <div class="jy-metric-label">@L["Dashboard.MetricAvailable"]</div>
         <div class="jy-metric-value">@Model.AvailableCopiesCount</div>
-        <a asp-action="Copies" class="jy-metric-link">Of @Model.TotalCopiesCount physical copies →</a>
+        <a asp-action="Copies" class="jy-metric-link">@L.Format("Dashboard.MetricAvailableLink", Model.TotalCopiesCount)</a>
     </div>
 </div>
 
@@ -65,22 +65,22 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Loans needing attention</div>
+                    <div class="jy-panel-heading-title">@L["Dashboard.LoansAttentionTitle"]</div>
                     <div class="jy-panel-heading-desc">
-                        @(Model.OverdueLoansCount > 0 ? $"{Model.OverdueLoansCount} unreturned copies have passed their due time." : "No overdue loans at present.")
+                        @(Model.OverdueLoansCount > 0 ? L.Format("Dashboard.LoansAttentionDesc", Model.OverdueLoansCount) : L["Dashboard.NoOverdueDesc"])
                     </div>
                 </div>
-                <a asp-action="Loans" class="jy-btn-secondary">All loans →</a>
+                <a asp-action="Loans" class="jy-btn-secondary">@L["Dashboard.AllLoans"]</a>
             </div>
 
             <div class="jy-table-container">
                 <table class="jy-table jy-dash-overdue-table">
                     <thead>
                         <tr>
-                            <th>BOOK / BORROWER</th>
-                            <th>DUE AT</th>
-                            <th>DERIVED STATE</th>
-                            <th>ACTION</th>
+                            <th>@L["Dashboard.ColBookBorrower"]</th>
+                            <th>@L["Dashboard.ColDueAt"]</th>
+                            <th>@L["Dashboard.ColState"]</th>
+                            <th>@L["Dashboard.ColAction"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,7 +91,7 @@
                                 <tr>
                                     <td>
                                         <div class="jy-cell-title-dark">@loan.BookTitle</div>
-                                        <div class="jy-cell-sub">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
+                                        <div class="jy-cell-sub">@L.Format("Dashboard.LoanMeta", loan.BorrowerName, loan.UserId, loan.LoanId)</div>
                                     </td>
                                     <td>
                                         <div class="jy-cell-primary">@loan.DueAt.ToString("dd MMM yyyy")</div>
@@ -99,13 +99,13 @@
                                     </td>
                                     <td>
                                         <span class="jy-badge jy-badge-overdue">
-                                            <span class="jy-badge-dot"></span> Overdue
+                                            <span class="jy-badge-dot"></span> @L["Status.Overdue"]
                                         </span>
                                     </td>
                                     <td>
                                         <button type="button" class="btn btn-link p-0 jy-btn-link"
                                                 data-post="@Url.Action("ReturnLoan")"
-                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">Return →</button>
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { loanId = loan.LoanId, returnUrl = Context.Request.Path.Value })">@L["Dashboard.ReturnAction"]</button>
                                     </td>
                                 </tr>
                             }
@@ -113,7 +113,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">All loans are currently up to date!</td>
+                                <td colspan="4" class="text-center text-muted py-3">@L["Dashboard.AllUpToDate"]</td>
                             </tr>
                         }
                     </tbody>
@@ -121,7 +121,7 @@
             </div>
 
             <div class="jy-text-muted-xs">
-                Active = returned_at is empty. Overdue = active and due_at has passed.
+                @L["Dashboard.FormulaNote"]
             </div>
         </div>
 
@@ -129,8 +129,8 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Still with a reader</div>
-                    <div class="jy-panel-heading-desc">Active loans due in the future.</div>
+                    <div class="jy-panel-heading-title">@L["Dashboard.StillWithReader"]</div>
+                    <div class="jy-panel-heading-desc">@L["Dashboard.StillWithReaderDesc"]</div>
                 </div>
             </div>
 
@@ -138,9 +138,9 @@
                 <table class="jy-table jy-dash-active-table">
                     <thead>
                         <tr>
-                            <th>BOOK / BORROWER</th>
-                            <th>COPY</th>
-                            <th>DUE AT</th>
+                            <th>@L["Dashboard.ColBookBorrower"]</th>
+                            <th>@L["Dashboard.ColCopy"]</th>
+                            <th>@L["Dashboard.ColDueAt"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -151,7 +151,7 @@
                                 <tr>
                                     <td>
                                         <div class="jy-cell-title-dark">@loan.BookTitle</div>
-                                        <div class="jy-cell-sub">@loan.BorrowerName · User @loan.UserId · Loan @loan.LoanId</div>
+                                        <div class="jy-cell-sub">@L.Format("Dashboard.LoanMeta", loan.BorrowerName, loan.UserId, loan.LoanId)</div>
                                     </td>
                                     <td class="jy-cell-primary">
                                         @loan.CopyId
@@ -166,7 +166,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-3">No other active loans.</td>
+                                <td colspan="3" class="text-center text-muted py-3">@L["Dashboard.NoOtherActive"]</td>
                             </tr>
                         }
                     </tbody>
@@ -175,23 +175,23 @@
 
             <div class="jy-tip-box">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                <span>Need to extend a loan? Check the borrower’s role policy and renewal count at the desk.</span>
+                <span>@L["Dashboard.RenewTip"]</span>
             </div>
         </div>
 
         <!-- Inventory summary banner -->
         <div class="jy-inventory-box">
             <div class="jy-inv-item">
-                <div class="jy-inv-label">COLLECTION</div>
-                <div class="jy-inv-value">@Model.TotalBooksCount book records</div>
+                <div class="jy-inv-label">@L["Dashboard.Collection"]</div>
+                <div class="jy-inv-value">@L.Format("Dashboard.BookRecords", Model.TotalBooksCount)</div>
             </div>
             <div class="jy-inv-item">
-                <div class="jy-inv-label">PHYSICAL INVENTORY</div>
-                <div class="jy-inv-value">@Model.TotalCopiesCount copies</div>
+                <div class="jy-inv-label">@L["Dashboard.PhysicalInventory"]</div>
+                <div class="jy-inv-value">@L.Format("Dashboard.CopiesCount", Model.TotalCopiesCount)</div>
             </div>
             <div class="jy-inv-item">
-                <div class="jy-inv-label">AVAILABILITY</div>
-                <div class="jy-inv-value">@Model.AvailableCopiesCount ready to issue</div>
+                <div class="jy-inv-label">@L["Dashboard.Availability"]</div>
+                <div class="jy-inv-value">@L.Format("Dashboard.ReadyToIssue", Model.AvailableCopiesCount)</div>
             </div>
         </div>
     </div>
@@ -202,9 +202,9 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">A reader is waiting</div>
+                    <div class="jy-panel-heading-title">@L["Dashboard.ReaderWaiting"]</div>
                     <div class="jy-panel-heading-desc">
-                        @(Model.PendingReservation != null ? $"Book reservation {Model.PendingReservation.ReservationId}" : "No pending reservations.")
+                        @(Model.PendingReservation != null ? L.Format("Dashboard.BookReservation", Model.PendingReservation.ReservationId) : L["Dashboard.NoPendingRes"])
                     </div>
                 </div>
             </div>
@@ -214,32 +214,32 @@
                 <div>
                     <div class="jy-dash-item-title">@Model.PendingReservation.BookTitle</div>
                     <div class="jy-text-muted-sm">
-                        @Model.PendingReservation.ReaderName · User @Model.PendingReservation.UserId · Book @Model.PendingReservation.BookId
+                        @L.Format("Dashboard.PendingMeta", Model.PendingReservation.ReaderName, Model.PendingReservation.UserId, Model.PendingReservation.BookId)
                     </div>
                 </div>
 
                 <div>
                     <span class="jy-badge jy-badge-waiting">
-                        <span class="jy-badge-dot"></span> Awaiting fulfillment
+                        <span class="jy-badge-dot"></span> @L["Status.PENDING"]
                     </span>
                 </div>
 
                 <div class="jy-dash-note">
                     @(Model.PendingReservation.SuggestedAvailableCopyId.HasValue
-                        ? $"Copy {Model.PendingReservation.SuggestedAvailableCopyId.Value} is available. Reserve the title first, then allocate the matching copy."
-                        : "No available copy in stock right now for this title.")
+                        ? L.Format("Dashboard.SuggestedCopyNote", Model.PendingReservation.SuggestedAvailableCopyId.Value)
+                        : L["Dashboard.NoCopyInStock"])
                 </div>
 
                 @if (Model.PendingReservation.SuggestedAvailableCopyId.HasValue)
                 {
                     <button type="button" class="jy-btn-primary w-100 justify-content-center"
                             data-post="@Url.Action("FulfillReservation")"
-                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = Model.PendingReservation.ReservationId, copyId = Model.PendingReservation.SuggestedAvailableCopyId.Value, returnUrl = Context.Request.Path.Value })">Fulfill reservation →</button>
+                            data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = Model.PendingReservation.ReservationId, copyId = Model.PendingReservation.SuggestedAvailableCopyId.Value, returnUrl = Context.Request.Path.Value })">@L["Dashboard.FulfillReservation"]</button>
                 }
             }
             else
             {
-                <div class="text-muted py-2 jy-text-muted-sm">All readers are satisfied; no pending reservations in queue.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">@L["Dashboard.AllReadersSatisfied"]</div>
             }
         </div>
 
@@ -247,9 +247,9 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Allocated to a reader</div>
+                    <div class="jy-panel-heading-title">@L["Dashboard.AllocatedTitle"]</div>
                     <div class="jy-panel-heading-desc">
-                        @(Model.FulfilledReservation != null ? $"Reservation {Model.FulfilledReservation.ReservationId} · Fulfilled" : "No recently fulfilled reservation.")
+                        @(Model.FulfilledReservation != null ? L.Format("Dashboard.AllocatedDesc", Model.FulfilledReservation.ReservationId) : L["Dashboard.NoFulfilledDesc"])
                     </div>
                 </div>
             </div>
@@ -258,23 +258,23 @@
             {
                 <div>
                     <div class="jy-dash-item-title">@Model.FulfilledReservation.BookTitle</div>
-                    <div class="jy-text-muted-sm">@Model.FulfilledReservation.ReaderName · User @Model.FulfilledReservation.UserId</div>
+                    <div class="jy-text-muted-sm">@L.Format("Dashboard.ReaderUser", Model.FulfilledReservation.ReaderName, Model.FulfilledReservation.UserId)</div>
                 </div>
 
                 <div>
-                    <div class="jy-inv-label">FULFILLED COPY</div>
+                    <div class="jy-inv-label">@L["Dashboard.FulfilledCopyLabel"]</div>
                     <div class="jy-cell-title-dark">
-                        @(Model.FulfilledReservation.FulfilledCopyId?.ToString() ?? "—") · Book @Model.FulfilledReservation.BookId
+                        @L.Format("Dashboard.FulfilledCopyBook", Model.FulfilledReservation.FulfilledCopyId?.ToString() ?? "—", Model.FulfilledReservation.BookId)
                     </div>
                 </div>
 
                 <div class="jy-text-muted-sm">
-                    Reserved @Model.FulfilledReservation.ReservedAt.ToString("dd MMM yyyy 'at' HH:mm")
+                    @L.Format("Dashboard.ReservedAt", Model.FulfilledReservation.ReservedAt.ToString("dd MMM yyyy HH:mm"))
                 </div>
             }
             else
             {
-                <div class="text-muted py-2 jy-text-muted-sm">No fulfilled reservations yet.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">@L["Dashboard.NoFulfilledYet"]</div>
             }
         </div>
 
@@ -282,9 +282,9 @@
         <div class="jy-panel">
             <div class="jy-panel-header">
                 <div>
-                    <div class="jy-panel-heading-title">Copy in repair</div>
+                    <div class="jy-panel-heading-title">@L["Dashboard.CopyInRepairTitle"]</div>
                     <div class="jy-panel-heading-desc">
-                        @(Model.CopyInRepair != null ? $"Copy {Model.CopyInRepair.CopyId} · Book {Model.CopyInRepair.BookId}" : "No copies in repair.")
+                        @(Model.CopyInRepair != null ? L.Format("Dashboard.CopyInRepairDesc", Model.CopyInRepair.CopyId, Model.CopyInRepair.BookId) : L["Dashboard.NoCopiesInRepair"])
                     </div>
                 </div>
             </div>
@@ -294,25 +294,25 @@
                 <div>
                     <div class="jy-dash-item-title">@Model.CopyInRepair.BookTitle</div>
                     <div class="jy-text-muted-sm">
-                        Condition: @Model.CopyInRepair.CopyCondition.ToLower() · Shelf: @Model.CopyInRepair.ShelfLocation
+                        @L.Format("Dashboard.ConditionShelf", L.TranslateCondition(Model.CopyInRepair.CopyCondition), Model.CopyInRepair.ShelfLocation)
                     </div>
                 </div>
 
                 <div>
                     <span class="jy-badge jy-badge-overdue">
-                        <span class="jy-badge-dot"></span> Unavailable
+                        <span class="jy-badge-dot"></span> @L["Status.Unavailable"]
                     </span>
                 </div>
 
                 <div class="jy-dash-note">
-                    Copy @Model.CopyInRepair.CopyId is damaged and unavailable while in repair. Manage its condition or report a lost copy from Copies.
+                    @L.Format("Dashboard.RepairNote", Model.CopyInRepair.CopyId)
                 </div>
 
-                <a asp-action="Copies" class="jy-btn-secondary justify-content-center">Manage copy →</a>
+                <a asp-action="Copies" class="jy-btn-secondary justify-content-center">@L["Dashboard.ManageCopy"]</a>
             }
             else
             {
-                <div class="text-muted py-2 jy-text-muted-sm">All collection copies are in fair or good condition.</div>
+                <div class="text-muted py-2 jy-text-muted-sm">@L["Dashboard.AllCopiesGood"]</div>
             }
         </div>
     </div>

@@ -1,6 +1,6 @@
 @model List<PULibrary.Models.Reservation>
 @{
-    ViewData["Title"] = "Reservations";
+    ViewData["Title"] = L["PageTitle.Reservations"];
     var availableCopies = ViewBag.AvailableCopies as List<PULibrary.Models.BookCopy> ?? new();
 }
 
@@ -9,18 +9,18 @@
 }
 
 <div class="jy-page-heading">
-    <div class="jy-section-label">READERS & QUEUES / RESERVATIONS</div>
+    <div class="jy-section-label">@L["AdminReservations.SectionLabel"]</div>
     <div class="jy-title-row">
-        <h1 class="jy-page-title">Book reservations.</h1>
+        <h1 class="jy-page-title">@L["AdminReservations.Title"]</h1>
     </div>
-    <div class="jy-page-subtitle">Manage holds placed by readers when titles are in high demand or pending fulfillment.</div>
+    <div class="jy-page-subtitle">@L["AdminReservations.Subtitle"]</div>
 </div>
 
 <div class="jy-panel">
     <div class="jy-panel-header">
         <div>
-            <div class="jy-panel-heading-title">Reservation hold queue</div>
-            <div class="jy-panel-heading-desc">@Model.Count reservations logged in system</div>
+            <div class="jy-panel-heading-title">@L["AdminReservations.PanelTitle"]</div>
+            <div class="jy-panel-heading-desc">@L.Format("AdminReservations.PanelDesc", Model.Count)</div>
         </div>
     </div>
 
@@ -28,12 +28,12 @@
         <table class="jy-table jy-reservations-table">
             <thead>
                 <tr>
-                    <th>RESERVATION ID</th>
-                    <th>BOOK TITLE</th>
-                    <th>READER</th>
-                    <th>RESERVED AT</th>
-                    <th>STATUS</th>
-                    <th>ACTION</th>
+                    <th>@L["AdminReservations.ColResId"]</th>
+                    <th>@L["AdminReservations.ColBookTitle"]</th>
+                    <th>@L["AdminReservations.ColReader"]</th>
+                    <th>@L["AdminReservations.ColReservedAt"]</th>
+                    <th>@L["AdminReservations.ColStatus"]</th>
+                    <th>@L["AdminReservations.ColAction"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,11 +47,11 @@
                             </td>
                             <td>
                                 <div class="jy-cell-title">@res.Book?.Title</div>
-                                <div class="jy-cell-sub">Book ID @res.BookId</div>
+                                <div class="jy-cell-sub">@L.Format("AdminReservations.BookId", res.BookId)</div>
                             </td>
                             <td>
                                 <div class="jy-cell-title-dark">@res.User?.Name</div>
-                                <div class="jy-cell-sub">User @res.UserId · @res.User?.Email</div>
+                                <div class="jy-cell-sub">@L.Format("AdminReservations.UserEmail", res.UserId, res.User?.Email)</div>
                             </td>
                             <td class="jy-text-muted-sm">
                                 @res.ReservedAt.ToString("dd MMM yyyy HH:mm")
@@ -60,24 +60,24 @@
                                 @if (res.Status == "PENDING")
                                 {
                                     <span class="jy-badge jy-badge-waiting">
-                                        <span class="jy-badge-dot"></span> Awaiting fulfillment
+                                        <span class="jy-badge-dot"></span> @L["Status.PENDING"]
                                     </span>
                                 }
                                 else if (res.Status == "READY")
                                 {
                                     <span class="jy-badge jy-badge-available">
-                                        <span class="jy-badge-dot"></span> Ready for Pickup (Copy #@res.FulfilledCopyId)
+                                        <span class="jy-badge-dot"></span> @L.Format("Status.ReadyForPickupCopyLabel", res.FulfilledCopyId)
                                     </span>
                                 }
                                 else if (res.Status == "FULFILLED")
                                 {
                                     <span class="jy-badge jy-badge-available">
-                                        <span class="jy-badge-dot"></span> Fulfilled (Copy #@res.FulfilledCopyId)
+                                        <span class="jy-badge-dot"></span> @L.Format("Status.FulfilledCopyLabel", res.FulfilledCopyId)
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="jy-badge">@res.Status</span>
+                                    <span class="jy-badge">@L.TranslateStatus(res.Status)</span>
                                 }
                             </td>
                             <td>
@@ -88,16 +88,16 @@
                                     {
                                         <button type="button" class="jy-btn-primary jy-btn-xs"
                                                 data-post="@Url.Action("FulfillReservation")"
-                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId, copyId = eligibleCopies.First().CopyId, returnUrl = Context.Request.Path.Value })">Fulfill (#@eligibleCopies.First().CopyId)</button>
+                                                data-fields="@System.Text.Json.JsonSerializer.Serialize(new { reservationId = res.ReservationId, copyId = eligibleCopies.First().CopyId, returnUrl = Context.Request.Path.Value })">@L.Format("AdminReservations.FulfillButton", eligibleCopies.First().CopyId)</button>
                                     }
                                     else
                                     {
-                                        <span class="jy-res-no-copies">No copies free</span>
+                                        <span class="jy-res-no-copies">@L["AdminReservations.NoCopiesFree"]</span>
                                     }
                                 }
                                 else
                                 {
-                                    <span class="jy-cell-sub">Allocated</span>
+                                    <span class="jy-cell-sub">@L["Status.Allocated"]</span>
                                 }
                             </td>
                         </tr>
@@ -106,7 +106,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">No reservations on file.</td>
+                        <td colspan="6" class="text-center text-muted py-4">@L["AdminReservations.Empty"]</td>
                     </tr>
                 }
             </tbody>

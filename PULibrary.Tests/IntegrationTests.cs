@@ -12,6 +12,7 @@ public class IntegrationTests
         new object[] { "/Account/SignIn" },
         new object[] { "/Account/Register" },
         new object[] { "/Account/SignOut" },
+        new object[] { "/Locale/Set" },
         new object[] { "/Catalog/Reserve" },
         new object[] { "/User/Renew" },
         new object[] { "/User/CancelReservation" },
@@ -241,7 +242,8 @@ public class IntegrationTests
 
         // 7. Find new loanId on Circulation page, renew, then return
         string circAfter = await client.GetStringAsync("/Admin/Circulation");
-        var loanMatch = Regex.Match(circAfter, @"Copy #10701 · Loan #(\d+)");
+        string decodedCircAfter = WebUtility.HtmlDecode(circAfter);
+        var loanMatch = Regex.Match(decodedCircAfter, @"Copy #10701 · Loan #(\d+)");
         Assert.True(loanMatch.Success, "Could not find checked-out loan for copy 10701.");
         string loanId = loanMatch.Groups[1].Value;
         string circToken2 = LibraryWebAppFactory.ExtractAntiForgeryToken(circAfter);

@@ -62,34 +62,34 @@ public partial class AdminController : Controller
         bool bookExists = await _context.Books.AnyAsync(b => b.BookId == bookId);
         if (!bookExists)
         {
-            TempData["ErrorMessage"] = $"Book #{bookId} was not found.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.BookNotFound", bookId);
             return RedirectToAction(nameof(Copies));
         }
 
         if (string.IsNullOrWhiteSpace(shelfLocation))
         {
-            TempData["ErrorMessage"] = "Shelf location cannot be empty.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.ShelfEmpty"];
             return RedirectToAction(nameof(Copies));
         }
 
         string cleanShelf = shelfLocation.Trim();
         if (cleanShelf.Length > 255)
         {
-            TempData["ErrorMessage"] = "Shelf location cannot exceed 255 characters.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.ShelfMax"];
             return RedirectToAction(nameof(Copies));
         }
 
         bool shelfExists = await _context.BookCopies.AnyAsync(c => c.ShelfLocation.ToLower() == cleanShelf.ToLower());
         if (shelfExists)
         {
-            TempData["ErrorMessage"] = $"Shelf location '{cleanShelf}' is already assigned to another physical copy. Each shelf location must be unique.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.ShelfExists", cleanShelf);
             return RedirectToAction(nameof(Copies));
         }
 
         string cleanCondition = string.IsNullOrWhiteSpace(copyCondition) ? "Good" : copyCondition.Trim();
         if (!ValidCopyConditions.Contains(cleanCondition))
         {
-            TempData["ErrorMessage"] = "Invalid copy condition selected.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.InvalidConditionSelected"];
             return RedirectToAction(nameof(Copies));
         }
 
@@ -103,7 +103,7 @@ public partial class AdminController : Controller
 
         _context.BookCopies.Add(copy);
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Physical copy #{copy.CopyId} added at shelf location '{copy.ShelfLocation}'!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Copy.Added", copy.CopyId, copy.ShelfLocation);
         return RedirectToAction(nameof(Copies));
     }
 
@@ -119,19 +119,19 @@ public partial class AdminController : Controller
 
         if (copy == null)
         {
-            TempData["ErrorMessage"] = "Copy not found.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.NotFound"];
             return RedirectToAction(nameof(Copies));
         }
 
         if (copy.Status == "Borrowed" || copy.Loans.Any(l => l.ReturnedAt == null))
         {
-            TempData["ErrorMessage"] = $"Cannot delete physical copy #{copyId} because it is currently borrowed.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.DeleteBorrowed", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
         if (copy.Status == "Reserved" || copy.FulfilledReservations.Any(r => r.Status == "READY"))
         {
-            TempData["ErrorMessage"] = $"Cannot delete physical copy #{copyId} because it is currently reserved for a reader.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.DeleteReserved", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
@@ -145,7 +145,7 @@ public partial class AdminController : Controller
         _context.BookCopies.Remove(copy);
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = $"Physical copy #{copyId} removed from inventory.";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Copy.Deleted", copyId);
         return RedirectToAction(nameof(Copies));
     }
 
@@ -161,7 +161,7 @@ public partial class AdminController : Controller
 
         if (copy == null)
         {
-            TempData["ErrorMessage"] = $"Copy #{copyId} not found.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.NotFoundId", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
@@ -170,13 +170,13 @@ public partial class AdminController : Controller
 
         if (!ValidCopyConditions.Contains(cleanCondition))
         {
-            TempData["ErrorMessage"] = "Invalid copy condition.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.InvalidCondition"];
             return RedirectToAction(nameof(Copies));
         }
 
         if (!ValidCopyStatuses.Contains(cleanStatus))
         {
-            TempData["ErrorMessage"] = "Invalid copy status.";
+            TempData["ErrorMessage"] = _locale["Msg.Copy.InvalidStatus"];
             return RedirectToAction(nameof(Copies));
         }
 
@@ -186,32 +186,32 @@ public partial class AdminController : Controller
 
         if (hasActiveLoan && cleanStatus != "Borrowed")
         {
-            TempData["ErrorMessage"] = $"Cannot change copy #{copyId} from Borrowed while an active loan exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.ActiveLoanBlocksChange", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
         if (!hasActiveLoan && cleanStatus == "Borrowed")
         {
-            TempData["ErrorMessage"] = $"Cannot mark copy #{copyId} as Borrowed without an active loan record. Use the Circulation desk instead.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.CannotMarkBorrowed", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
         if (hasActiveHold && cleanStatus != "Reserved")
         {
-            TempData["ErrorMessage"] = $"Cannot change copy #{copyId} from Reserved while an active hold exists.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.ActiveHoldBlocksChange", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
         if (!hasActiveHold && cleanStatus == "Reserved")
         {
-            TempData["ErrorMessage"] = $"Cannot mark copy #{copyId} as Reserved without an active reservation hold.";
+            TempData["ErrorMessage"] = _locale.Format("Msg.Copy.CannotMarkReserved", copyId);
             return RedirectToAction(nameof(Copies));
         }
 
         copy.CopyCondition = cleanCondition;
         copy.Status = cleanStatus;
         await _context.SaveChangesAsync();
-        TempData["SuccessMessage"] = $"Copy #{copyId} updated!";
+        TempData["SuccessMessage"] = _locale.Format("Msg.Copy.Updated", copyId);
         return RedirectToAction(nameof(Copies));
     }
 }
