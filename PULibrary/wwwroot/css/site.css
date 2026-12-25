@@ -51,6 +51,7 @@ body.jy-app-body {
 /* App Outer Shell */
 .jy-app-container {
     display: flex;
+    align-items: stretch;
     min-height: 100vh;
     width: 100%;
 }
@@ -65,10 +66,8 @@ body.jy-app-body {
     flex-direction: column;
     padding: clamp(18px, 2vw, 28px) clamp(14px, 1.5vw, 20px) clamp(16px, 2vw, 24px);
     gap: clamp(18px, 2vw, 28px);
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
+    min-height: 100vh;
+    align-self: stretch;
 }
 
 .jy-brand-block {
@@ -794,6 +793,7 @@ body.jy-app-body {
     .jy-sidebar {
         width: 100%;
         min-width: 100%;
+        min-height: auto;
         height: auto;
         position: static;
         border-right: none;
